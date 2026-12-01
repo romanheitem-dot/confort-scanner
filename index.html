@@ -1,1313 +1,1057 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>CONFORT STOCK · CONFORT INGENIERÍA</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CONFORT STOCK — Control de Inventario</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --primary: #165b7d;
-      --primary-dark: #0f435d;
-      --bg: #f6f8fa;
+      --primary: #0f4c64;
+      --primary-dark: #093344;
+      --accent: #19769c;
+      --bg: #f3f6f8;
       --card: #ffffff;
-      --border: #e1e6eb;
-      --text: #1c242b;
-      --muted: #64748b;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --blue: #0369a1;
-      --blue-bg: #e0f2fe;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
-
-    .app-header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 10px;
-      box-shadow: 0 4px 12px rgba(22,91,125,0.18);
-    }
-    .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon { width: 32px; height: 32px; flex-shrink: 0; }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 11px; opacity: 0.88; letter-spacing: 0.6px; }
-    .header-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 13px; }
-    .user-badge { font-weight: 600; }
-    .version-badge { opacity: 0.9; font-weight: 500; }
-
-    .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 12px; font-size: 13px; color: var(--muted); }
-    .env-pill { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-    .env-pruebas { background: #f8e5d8; color: #9a4a1c; }
-    .env-prod { background: var(--green-bg); color: var(--green); }
-
-    .back-btn {
-      display: inline-flex; align-items: center; gap: 6px; background: none; border: none;
-      color: var(--text); font-size: 14px; font-weight: 600; padding: 8px 4px 14px; cursor: pointer;
+      --text: #18222a;
+      --muted: #5d6d79;
+      --border: #dce4ea;
+      --ok: #157347;
+      --ok-bg: #e6f4ec;
+      --warn: #9a6700;
+      --warn-bg: #fff8e1;
+      --err: #b42318;
+      --err-bg: #fef3f2;
+      --radius: 14px;
     }
 
-    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .menu-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px 14px; text-align: left; cursor: pointer; transition: transform 0.1s, border-color 0.15s;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 102px; position: relative;
-    }
-    .menu-card:active { transform: scale(0.98); border-color: var(--primary); }
-    .menu-card svg { width: 22px; height: 22px; color: var(--primary); margin-bottom: 10px; }
-    .menu-card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
-    .menu-card-sub { font-size: 12px; color: var(--muted); }
-    .card-badge {
-      position: absolute; top: 12px; right: 12px; background: var(--amber-bg); color: var(--amber);
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .admin-row {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; cursor: pointer; width: 100%; text-align: left;
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
     }
-    .admin-row-left { display: flex; align-items: center; gap: 12px; }
-    .admin-row svg { width: 22px; height: 22px; color: var(--primary); flex-shrink: 0; }
 
-    .alert-box {
-      background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #d97706;
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px;
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(9, 51, 68, 0.18);
     }
-    .alert-box.danger { background: #fef2f2; border-color: #ef4444; border-left-color: #b91c1c; }
-    .alert-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .btn-xs { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    .filter-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 6px; }
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
-    .chip {
-      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .chip.active { background: #181c20; color: #fff; border-color: #181c20; }
 
-    .section-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 1.05rem;
+    }
+
+    .user-pill {
+      font-size: 0.82rem;
+      opacity: 0.95;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 15px; margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 34, 48, 0.04);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .stock-big { text-align: right; }
-    .stock-num { font-size: 24px; font-weight: 800; color: var(--green); line-height: 1; }
-    .stock-num.zero { color: var(--muted); }
-    .stock-lbl { font-size: 11px; color: var(--muted); }
-    .price-box {
-      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin: 10px 0;
-      display: flex; justify-content: space-between; align-items: center;
+
+    h2, h3 {
+      margin: 0 0 10px;
+      font-weight: 700;
     }
-    .price-val { font-size: 18px; font-weight: 800; color: var(--text); }
-    .note-warn {
-      background: var(--amber-bg); color: #78350f; font-size: 12px; padding: 8px 10px;
-      border-radius: 8px; margin: 8px 0; font-weight: 500;
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
     .btn {
-      width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-blue { background: var(--blue-bg); color: var(--blue); border-color: #bae6fd; }
-    .btn-gray { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; cursor: not-allowed; }
-    .btn-danger-text { background: none; border: none; color: var(--red); font-weight: 700; font-size: 13px; padding: 10px; width: 100%; cursor: pointer; }
-
-    .input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px;
-      font-size: 14px; background: #fff; color: var(--text); margin-bottom: 10px;
-    }
-
-    .scanner-wrap {
-      border: 4px solid var(--border); border-radius: 14px; overflow: hidden;
-      background: #000; position: relative; margin: 10px 0; transition: border-color 0.2s;
-    }
-    .scanner-wrap.scan-ok { border-color: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,0.3); }
-    .scanner-wrap.scan-dup { border-color: #eab308; box-shadow: 0 0 0 4px rgba(234,179,8,0.3); }
-    .scanner-wrap.scan-err { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,0.3); }
-    .scan-feedback {
-      text-align: center; font-size: 13px; font-weight: 700; padding: 8px; border-radius: 8px; margin-bottom: 8px;
-    }
-    .fb-ok { background: var(--green-bg); color: var(--green); }
-    .fb-dup { background: var(--amber-bg); color: var(--amber); }
-    .fb-err { background: var(--red-bg); color: var(--red); }
-
-    .serial-tag {
-      display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9;
-      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin: 3px;
-    }
-    .serial-tag button { border: none; background: none; color: var(--red); font-weight: 800; cursor: pointer; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex;
-      align-items: center; justify-content: center; padding: 14px; z-index: 999;
-    }
-    .modal-card {
-      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 460px;
-      max-height: 90vh; overflow-y: auto;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s ease, background 0.15s ease;
     }
 
-    .loader-overlay {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.75); display: flex;
-      flex-direction: column; align-items: center; justify-content: center; z-index: 1000;
+    .btn:active {
+      transform: scale(0.98);
     }
-    .spinner {
-      width: 36px; height: 36px; border: 4px solid #cbd5e1; border-top-color: var(--primary);
-      border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 10px;
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .hidden { display: none !important; }
-    .metrics-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; text-align: left; }
-    .metric-val { font-size: 20px; font-weight: 800; }
-    .metric-lbl { font-size: 11px; color: var(--muted); }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-soft {
+      background: var(--err-bg);
+      border-color: #fecdca;
+      color: var(--err);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn.active {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #18222a;
+      border-color: #18222a;
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .unit-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafcfd;
+      text-align: center;
+    }
+
+    .unit-count {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 4px 0 10px;
+    }
+
+    .stock-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .stock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .stock-qty {
+      text-align: right;
+      min-width: 78px;
+    }
+
+    .stock-qty strong {
+      font-size: 1.35rem;
+      color: var(--ok);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .price-row {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f5f8fa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-val {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    input[type="email"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0 0 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Ventana modal de cámara a pantalla completa */
+    #scanner-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0b1116;
+      color: #fff;
+      flex-direction: column;
+    }
+
+    #scanner-modal.open {
+      display: flex;
+    }
+
+    .scanner-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #121b22;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 10px;
+    }
+
+    .scanner-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .scan-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #16222b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .scan-counter-big {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .scan-status {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #16222b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .scan-status.ok {
+      background: rgba(21, 115, 71, 0.25);
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+
+    .scan-status.warn {
+      background: rgba(154, 103, 0, 0.25);
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    .scan-status.err {
+      background: rgba(180, 35, 24, 0.28);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .scanned-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scanned-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #152028;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    .scanner-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #121b22;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .scanner-footer .btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.98rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
+  <header>
+    <div class="header-top">
+      <div class="brand-title">
+        <span>❄️</span>
+        <span>CONFORT STOCK</span>
+      </div>
+      <span class="sync-badge" id="sync-indicator">Listo</span>
+    </div>
+    <div class="user-pill">
+      <span id="user-label">Sin sesión iniciada</span>
+      <button class="btn btn-ghost-light hidden" id="logout-btn" onclick="logout()">Salir</button>
+    </div>
+  </header>
 
-<div id="loader" class="loader-overlay">
-  <div class="spinner"></div>
-  <div id="loader-text" style="font-weight:700;color:var(--primary)">Cargando CONFORT STOCK...</div>
-</div>
+  <div class="container">
+    <!-- Login -->
+    <div class="card" id="login-view">
+      <h2>Iniciar sesión</h2>
+      <p class="muted">Ingresá tu correo habilitado en la planilla de usuarios.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="email" id="email-input" placeholder="tu@correo.com" autocomplete="email" />
+        <button class="btn btn-primary" onclick="loginWithEmail()">Ingresar</button>
+      </div>
+      <p class="muted" id="login-msg" style="margin-top:8px;"></p>
+    </div>
 
-<div class="container" id="app-root"></div>
-<div id="modal-root"></div>
-<div id="qr-reader-file-tmp" style="display:none;"></div>
+    <!-- Menú principal -->
+    <div class="card hidden" id="menu-view">
+      <h2>Menú principal</h2>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="openView('ingreso')">📥 Ingreso de equipos</button>
+        <button class="btn" onclick="openView('stock')">📦 Consultar stock</button>
+      </div>
+    </div>
 
-<script>
-  window.onerror = function(msg, url, line) {
-    hideLoader();
-    document.getElementById('app-root').innerHTML = '<div class="card" style="margin-top:20px;border-color:var(--red);"><h3 style="color:var(--red);">Error en pantalla</h3><p style="font-size:13px;">' + msg + ' (Línea ' + line + ')</p></div>';
-  };
-  // URL de tu Google Apps Script (si creás una nueva implementación, pegá la nueva URL acá)
-  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxvFBhLqgWPR61tffkxVSHWihkUABJgQVjyOXAEa5P59JneUkE31ON8kuHQuOYocenP/exec';
-  let USER_EMAIL = localStorage.getItem('confort_stock_email') || '';
-  let STATE = null;
-  let currentView = 'home';
+    <!-- Ingreso de equipos -->
+    <div class="card hidden" id="ingreso-view">
+      <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
+      <h2>Ingreso de equipos</h2>
 
-  function callApi(action, payload, onSuccess, onError) {
-    fetch(GAS_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: action,
-        email: USER_EMAIL,
-        payload: payload || {}
-      })
-    })
-    .then(function(resp) { return resp.json(); })
-    .then(function(json) {
-      if (!json.ok) {
-        throw new Error(json.error || 'Error en el servidor');
-      }
-      if (onSuccess) onSuccess(json.data);
-    })
-    .catch(function(err) {
-      if (onError) onError(err);
-      else {
-        hideLoader();
-        alert('Error: ' + err.message);
-      }
-    });
-  }
-  let html5QrScanner = null;
-  let lastScannedCode = '';
-  let lastScannedTime = 0;
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">1. Marca</div>
+      <div class="chip-group" id="ingreso-brand-chips"></div>
 
-  const FILTERS = {
-    stock: { cap: 'Todas', tipo: 'Todos', marca: 'Todas', showZero: false },
-    reservas: { vendedor: 'TODOS', marca: 'Todas', tipo: 'Todos', cap: 'Todas', q: '' },
-    catalogo: { marca: 'Todas', tipo: 'Todos', cap: 'Todas' },
-    historial: { accion: 'TODOS', q: '' },
-    inventario: { marca: 'TRANE', tipo: 'Mural', cap: 'Todas', linea: 'Todas' }
-  };
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">2. Tipo de equipo</div>
+      <div class="chip-group" id="ingreso-type-chips"></div>
 
-  let ingresoState = { marca: 'TRANE', tipo: 'Mural', cap: 3000, linea: '', color: '', activeTarget: null, interiores: [], exteriores: [] };
-  let entregaState = { cliente: '', codigos: [], scanning: false };
-  let invState = { scanning: false, codigos: [], result: null, carteles: {} };
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">3. Capacidad frigorífica</div>
+      <div class="chip-group" id="ingreso-cap-chips"></div>
 
-  function playTone(type) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      <div class="card" style="background:#f8fbfd; margin-top:10px;">
+        <div class="muted">Seleccionado:</div>
+        <strong id="selected-summary" style="font-size:1.02rem;">—</strong>
 
-      if (type === 'ok') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, ctx.currentTime);
-        osc.frequency.setValueAtTime(990, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.22);
-      } else if (type === 'dup') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.2);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, ctx.currentTime);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      }
-    } catch (e) {}
-  }
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="unit-box">
+            <div class="muted" style="font-weight:700; font-size:0.78rem;">UNIDADES INTERIORES</div>
+            <div class="unit-count" id="count-interior">0</div>
+            <button class="btn btn-accent" style="width:100%;" onclick="openScannerModal('interior')">📷 Escanear códigos</button>
+          </div>
+          <div class="unit-box">
+            <div class="muted" style="font-weight:700; font-size:0.78rem;">UNIDADES EXTERIORES</div>
+            <div class="unit-count" id="count-exterior">0</div>
+            <button class="btn btn-accent" style="width:100%;" onclick="openScannerModal('exterior')">📷 Escanear códigos</button>
+          </div>
+        </div>
 
-  function showLoader(msg) {
-    document.getElementById('loader-text').textContent = msg || 'Procesando...';
-    document.getElementById('loader').classList.remove('hidden');
-  }
-  function hideLoader() {
-    document.getElementById('loader').classList.add('hidden');
-  }
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;" onclick="submitIngreso()">Guardar ingreso en planilla</button>
+          <button class="btn" onclick="clearIngreso()">Limpiar</button>
+        </div>
+        <p class="muted" id="ingreso-msg" style="margin-top:8px;"></p>
+      </div>
+    </div>
 
-  function renderLoginScreen(errorMsg) {
-    hideLoader();
-    document.getElementById('app-root').innerHTML =
-      '<div class="app-header" style="margin-top:20px;">' +
-        '<div class="header-top">' +
-          '<div class="brand">' +
-            '<svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-              '<line x1="12" y1="2" x2="12" y2="22"/><line x1="3.34" y1="7" x2="20.66" y2="17"/><line x1="20.66" y1="7" x2="3.34" y2="17"/>' +
-              '<polyline points="9 4.5 12 7.5 15 4.5"/><polyline points="9 19.5 12 16.5 15 19.5"/>' +
-              '<polyline points="4.5 10.5 8.5 9.5 7.5 5.5"/><polyline points="19.5 13.5 15.5 14.5 16.5 18.5"/>' +
-              '<polyline points="16.5 5.5 15.5 9.5 19.5 10.5"/><polyline points="7.5 18.5 8.5 14.5 4.5 13.5"/>' +
-            '</svg>' +
-            '<div><div class="brand-title">CONFORT STOCK</div><div class="brand-sub">CONFORT INGENIERÍA</div></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="card" style="margin-top:14px;padding:22px 18px;">' +
-        '<h3 style="margin-bottom:6px;">Iniciar sesión</h3>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Ingresá tu correo electrónico autorizado de la empresa para acceder al sistema.</p>' +
-        (errorMsg ? '<div class="alert-box danger" style="margin-bottom:12px;">' + errorMsg + '</div>' : '') +
-        '<input id="login-email-inp" type="email" class="input" placeholder="tu.correo@gmail.com" value="' + USER_EMAIL + '" onkeydown="if(event.key===\'Enter\') doLogin()">' +
-        '<button class="btn btn-primary" onclick="doLogin()">Ingresar a CONFORT STOCK</button>' +
-      '</div>';
-  }
+    <!-- Consultar stock -->
+    <div class="card hidden" id="stock-view">
+      <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
+      <h2>Consultar stock</h2>
 
-  function doLogin() {
-    const inp = document.getElementById('login-email-inp');
-    const mail = inp ? String(inp.value || '').trim().toLowerCase() : '';
-    if (!mail || mail.indexOf('@') === -1) {
-      renderLoginScreen('Ingresá un correo electrónico válido.');
-      return;
-    }
-    USER_EMAIL = mail;
-    localStorage.setItem('confort_stock_email', mail);
-    refreshState();
-  }
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">Capacidad frigorífica</div>
+      <div class="chip-group" id="stock-cap-chips"></div>
 
-  function logoutUser() {
-    stopScanner();
-    localStorage.removeItem('confort_stock_email');
-    USER_EMAIL = '';
-    STATE = null;
-    renderLoginScreen();
-  }
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">Tipo de equipo</div>
+      <div class="chip-group" id="stock-type-chips"></div>
 
-  window.onload = function() {
-    if (!USER_EMAIL) {
-      renderLoginScreen();
-      return;
-    }
-    refreshState();
-  };
+      <div class="muted" style="margin-bottom:6px; font-weight:600;">Marca</div>
+      <div class="chip-group" id="stock-brand-chips"></div>
 
-  function refreshState(cb) {
-    showLoader('Sincronizando datos...');
-    callApi('getAppState', {}, function(res) {
-      STATE = res;
-      hideLoader();
-      render();
-      if (cb) cb();
-    }, function(err) {
-      hideLoader();
-      renderLoginScreen(err.message);
-    });
-  }
+      <p class="muted" id="price-date-label" style="margin: 4px 0 12px;"></p>
+      <div id="stock-list"></div>
+    </div>
+  </div>
 
-  function stopScanner() {
-    if (html5QrScanner) {
+  <!-- Ventana modal de escaneo a pantalla completa -->
+  <div id="scanner-modal" role="dialog" aria-modal="true">
+    <div class="scanner-topbar">
+      <div>
+        <div id="scanner-title" style="font-weight:700; font-size:0.98rem;">Escaneando</div>
+        <div id="scanner-subtitle" style="font-size:0.78rem; color:#9fb3c8;">Apuntá al código de barras del Serial Number</div>
+      </div>
+      <button class="btn btn-ghost-light" onclick="closeScannerModal(false)">✕ Cerrar</button>
+    </div>
+
+    <div class="scanner-body">
+      <div id="qr-reader"></div>
+
+      <div class="scan-stats">
+        <div>
+          <div style="font-size:0.76rem; color:#9fb3c8;">ESCANEADOS EN ESTA SESIÓN</div>
+          <div class="scan-counter-big" id="modal-scan-count">0</div>
+        </div>
+        <div style="width:56%;">
+          <input type="text" id="serial-prefix-filter" placeholder="Filtro inicio serie (opcional)"
+            style="background:#0f171e; color:#fff; border-color:rgba(255,255,255,0.2); padding:8px 10px; font-size:0.85rem;" />
+        </div>
+      </div>
+
+      <div class="scan-status" id="scanner-status">Esperando lectura de código de barras...</div>
+
+      <div class="scanned-list" id="scanned-items-list"></div>
+    </div>
+
+    <div class="scanner-footer">
+      <button class="btn" style="background:#1e2c36; color:#fff; border-color:rgba(255,255,255,0.18);" onclick="closeScannerModal(false)">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeScannerModal(true)">✓ Confirmar y volver</button>
+    </div>
+  </div>
+
+  <script>
+    // Reemplazá por la URL de implementación de tu Google Apps Script si cambia
+    const API_URL = "https://script.google.com/macros/s/AKfycbz-TU-URL-DE-APPS-SCRIPT/exec";
+    const CACHE_KEY = "confort_stock_cache_v1";
+    const EMAIL_KEY = "confort_stock_email";
+
+    const BRANDS = ["TRANE", "LG", "YORK", "HISENSE", "BGH", "SIAM", "MIDEA", "HITACHI", "ELECTRA"];
+    const TYPES = ["Mural", "Piso techo", "Cassette", "Baja silueta"];
+    const CAPS = ["2250", "2800", "3000", "4500", "5500", "8000", "9000", "15000", "18000"];
+
+    let state = {
+      user: null,
+      catalog: [],
+      priceUpdatedAt: "",
+      ingresoBrand: "TRANE",
+      ingresoType: "Mural",
+      ingresoCap: "3000",
+      interiorSerials: [],
+      exteriorSerials: [],
+      stockCap: "Todas",
+      stockType: "Todos",
+      stockBrand: "Todas"
+    };
+
+    let scannerSession = {
+      active: false,
+      targetSide: null, // 'interior' | 'exterior'
+      tempSerials: [],
+      html5QrCode: null,
+      lastCode: "",
+      lastTime: 0
+    };
+
+    function playBeep(type = "ok") {
       try {
-        html5QrScanner.stop().then(function() { html5QrScanner.clear(); }).catch(function() {});
-      } catch (e) {}
-      html5QrScanner = null;
-    }
-  }
-
-  function navigate(view) {
-    stopScanner();
-    ingresoState.activeTarget = null;
-    entregaState.scanning = false;
-    invState.scanning = false;
-    currentView = view;
-    render();
-    window.scrollTo(0, 0);
-  }
-
-  function renderHeader() {
-    const auth = STATE.auth;
-    const env = STATE.config.ENTORNO || 'Pruebas';
-    const envClass = env === 'Producción' ? 'env-prod' : 'env-pruebas';
-    return '<div class="app-header">' +
-      '<div class="header-top">' +
-        '<div class="brand">' +
-          '<svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.34" y1="7" x2="20.66" y2="17"/><line x1="20.66" y1="7" x2="3.34" y2="17"/><polyline points="9 4.5 12 7.5 15 4.5"/><polyline points="9 19.5 12 16.5 15 19.5"/><polyline points="4.5 10.5 8.5 9.5 7.5 5.5"/><polyline points="19.5 13.5 15.5 14.5 16.5 18.5"/><polyline points="16.5 5.5 15.5 9.5 19.5 10.5"/><polyline points="7.5 18.5 8.5 14.5 4.5 13.5"/><polygon points="12,9.5 14.2,10.75 14.2,13.25 12,14.5 9.8,13.25 9.8,10.75" fill="rgba(255,255,255,0.2)"/></svg>' +
-          '<div><div class="brand-title">CONFORT STOCK</div><div class="brand-sub">CONFORT INGENIERÍA</div></div>' +
-        '</div>' +
-        '<button onclick="logoutUser()" title="Cambiar usuario / Salir" style="background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:11px;"><span>Salir</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></button>' +
-      '</div>' +
-      '<div class="header-bottom"><div class="user-badge">' + auth.nombre + ' · ' + auth.rol + '</div><div class="version-badge">Prototipo V6</div></div>' +
-    '</div>' +
-    '<div class="status-bar"><span>' + (env === 'Pruebas' ? 'Entorno simulado' : 'Sistema operativo activo') + '</span><span class="env-pill ' + envClass + '">' + env + '</span></div>';
-  }
-
-  function render() {
-    if (!STATE) return;
-    let html = renderHeader();
-    if (currentView !== 'home') {
-      html += '<button class="back-btn" onclick="navigate(\'home\')">← Volver al menú principal</button>';
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = type === "ok" ? "sine" : "triangle";
+        osc.frequency.value = type === "ok" ? 880 : 320;
+        gain.gain.value = 0.12;
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, type === "ok" ? 110 : 220);
+      } catch (_) {}
     }
 
-    switch (currentView) {
-      case 'home': html += renderHome(); break;
-      case 'stock': html += renderConsultarStock(); break;
-      case 'reservas': html += renderReservas(); break;
-      case 'entregar': html += renderEntregarEquipos(); break;
-      case 'ingreso': html += renderIngresoEquipos(); break;
-      case 'reposicion': html += renderPendientesReposicion(); break;
-      case 'inventario': html += renderInventarioFisico(); break;
-      case 'historial': html += renderHistorial(); break;
-      case 'catalogo': html += renderCatalogo(); break;
-      case 'usuarios': html += renderAdminUsuarios(); break;
-      case 'sistema': html += renderAdminSistema(); break;
-    }
-    document.getElementById('app-root').innerHTML = html;
-  }
-
-  function renderHome() {
-    const auth = STATE.auth;
-    const isAdmin = auth.rol === 'Administrador';
-
-    const myAlerts = STATE.alertas.filter(function(a) {
-      if (isAdmin && a.destinatario === 'Administrador') return true;
-      return String(a.destinatario).toUpperCase() === auth.nombre.toUpperCase();
-    });
-
-    let alertsHtml = '';
-    myAlerts.forEach(function(a) {
-      const isDiff = a.tipo === 'DIFERENCIA_INVENTARIO';
-      alertsHtml += '<div class="alert-box ' + (isDiff ? 'danger' : '') + '">' +
-        '<div class="alert-header"><div>' + a.mensaje + '</div><button class="btn-xs" onclick="dismissAlert(\'' + a.id + '\')">Listo</button></div>' +
-        '</div>';
-    });
-
-    const actResCount = STATE.reservas.filter(function(r) { return r.estado === 'Reservada' || r.estado === 'Entrega parcial'; }).length;
-    const repTotal = STATE.catalog.reduce(function(acc, c) { return acc + (c.aReponer || 0); }, 0);
-
-    let html = alertsHtml + '<div class="menu-grid">' +
-      '<button class="menu-card" onclick="navigate(\'stock\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="11" cy="11" r="3"/><path d="m16 16-2.5-2.5"/></svg>' +
-        '<div><div class="menu-card-title">Consultar stock</div><div class="menu-card-sub">Consultar y reservar</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'reservas\')">' +
-        (actResCount > 0 ? '<span class="card-badge">' + actResCount + '</span>' : '') +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>' +
-        '<div><div class="menu-card-title">Reservas</div><div class="menu-card-sub">Gestionar reservas activas</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'entregar\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3m15 0h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>' +
-        '<div><div class="menu-card-title">Entregar equipos</div><div class="menu-card-sub">Retiro de mercadería</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'ingreso\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="M16 19h6M19 16v6"/></svg>' +
-        '<div><div class="menu-card-title">Ingreso de equipos</div><div class="menu-card-sub">Recepción de mercadería</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'reposicion\')">' +
-        (repTotal > 0 ? '<span class="card-badge">' + repTotal + '</span>' : '') +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>' +
-        '<div><div class="menu-card-title">Pendientes de reposición</div><div class="menu-card-sub">Equipos a comprar</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'inventario\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 7v10M12 7v10M16 7v10"/></svg>' +
-        '<div><div class="menu-card-title">Inventario físico</div><div class="menu-card-sub">Control de existencias</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'historial\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>' +
-        '<div><div class="menu-card-title">Historial</div><div class="menu-card-sub">Registro de movimientos</div></div>' +
-      '</button>' +
-      '<button class="menu-card" onclick="navigate(\'catalogo\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' +
-        '<div><div class="menu-card-title">Catálogo de equipos</div><div class="menu-card-sub">Modelos, folletos y manuales</div></div>' +
-      '</button>' +
-    '</div>';
-
-    if (isAdmin) {
-      html += '<button class="admin-row" onclick="navigate(\'usuarios\')">' +
-        '<div class="admin-row-left">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>' +
-          '<div><div class="menu-card-title">Administrar usuarios</div><div class="menu-card-sub">Autorizaciones y permisos</div></div>' +
-        '</div><span>›</span></button>' +
-        '<button class="admin-row" onclick="navigate(\'sistema\')">' +
-        '<div class="admin-row-left">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' +
-          '<div><div class="menu-card-title">Administración del sistema</div><div class="menu-card-sub">Pruebas, reinicio y puesta en marcha</div></div>' +
-        '</div><span>›</span></button>';
-    }
-    return html;
-  }
-
-  function dismissAlert(id) {
-    showLoader('Marcando alerta como resuelta...');
-    callApi('resolverAlerta', { idAlerta: id }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function renderConsultarStock() {
-    const f = FILTERS.stock;
-    const caps = ['Todas', 2250, 2800, 3000, 4500, 5500, 8000, 9000, 15000, 18000];
-    const tipos = ['Todos', 'Mural', 'Piso techo', 'Cassette', 'Baja silueta'];
-    const marcas = ['Todas', 'LG', 'YORK', 'HITACHI', 'TRANE', 'MIDEA', 'ELECTRA', 'BGH', 'HISENSE', 'SIAM'];
-
-    const filtered = STATE.catalog.filter(function(item) {
-      if (f.cap !== 'Todas' && Number(item.capacidad) !== Number(f.cap)) return false;
-      if (f.tipo !== 'Todos' && item.tipo !== f.tipo) return false;
-      if (f.marca !== 'Todas' && item.marca !== f.marca) return false;
-      return true;
-    });
-
-    const disponibles = filtered.filter(function(i) { return i.disponible > 0; });
-    const sinStock = filtered.filter(function(i) { return i.disponible <= 0; });
-    const totalUnidades = disponibles.reduce(function(s, i) { return s + i.disponible; }, 0);
-
-    function renderCard(item, isZero) {
-      const sub = [item.tipo, item.color, item.linea].filter(Boolean).join(' · ');
-      const sym = item.moneda === 'USD' ? 'U$S' : '$';
-      const priceStr = item.precio > 0 ? (sym + ' ' + item.precio.toLocaleString('es-AR')) : 'Consultar precio';
-      return '<div class="card">' +
-        '<div class="card-top">' +
-          '<div><div style="font-size:16px;font-weight:800;">' + item.marca + ' · ' + item.capacidad + ' frigorías</div>' +
-          '<div style="font-size:13px;color:var(--muted);margin-top:2px;">' + sub + '</div></div>' +
-          '<div class="stock-big"><div class="stock-num ' + (isZero ? 'zero' : '') + '">' + item.disponible + '</div>' +
-          '<div class="stock-lbl">' + (isZero ? 'Sin stock' : 'Disponibles') + '</div></div>' +
-        '</div>' +
-        (item.observaciones ? '<div class="note-warn">⚠️ ' + item.observaciones + '</div>' : '') +
-        '<div class="price-box"><div><div style="font-size:12px;color:var(--muted);">Precio final con IVA:</div>' +
-        '<div style="font-size:11px;color:var(--muted);margin-top:2px;">' + item.moneda + '</div></div>' +
-        '<div class="price-val">' + priceStr + '</div></div>' +
-        '<details style="font-size:12px;color:var(--muted);margin:6px 0;"><summary style="cursor:pointer;font-weight:600;">Último control de inventario</summary>' +
-        '<div style="padding-top:4px;">' + (item.ultimoControl || 'Sin control registrado') + '</div></details>' +
-        '<button class="btn ' + (isZero ? '' : 'btn-primary') + '" onclick="openModalReserva(\'' + item.id + '\')">' +
-        (isZero ? 'Reservar sin stock (a reponer)' : 'Reservar') + '</button>' +
-      '</div>';
+    function formatPriceDate(raw) {
+      if (!raw) return "";
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
     }
 
-    return '<div class="section-title">Consultar stock</div>' +
-      '<div class="filter-label">Capacidad frigorífica</div>' +
-      '<div class="chips-wrap">' + caps.map(function(c) { return '<button class="chip ' + (f.cap == c ? 'active' : '') + '" onclick="setStockFilter(\'cap\',\'' + c + '\')">' + c + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Tipo de equipo</div>' +
-      '<div class="chips-wrap">' + tipos.map(function(t) { return '<button class="chip ' + (f.tipo === t ? 'active' : '') + '" onclick="setStockFilter(\'tipo\',\'' + t + '\')">' + t + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Marca</div>' +
-      '<div class="chips-wrap">' + marcas.map(function(m) { return '<button class="chip ' + (f.marca === m ? 'active' : '') + '" onclick="setStockFilter(\'marca\',\'' + m + '\')">' + m + '</button>'; }).join('') + '</div>' +
-      '<div style="font-size:12px;color:var(--muted);margin:8px 0;">Lista de precios actualizada: ' + (STATE.config.FECHA_LISTA_PRECIOS || '01/11/2026') + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;">' +
-        '<span style="font-weight:800;font-size:16px;">Equipos disponibles</span>' +
-        '<span style="color:var(--green);font-weight:700;font-size:13px;">' + totalUnidades + ' equipos</span>' +
-      '</div>' +
-      (disponibles.length === 0 ? '<div class="card" style="text-align:center;color:var(--muted);">No hay equipos con stock disponible para los filtros seleccionados.</div>' : disponibles.map(function(i) { return renderCard(i, false); }).join('')) +
-      '<button class="btn" style="margin-top:14px;background:#eef2f6;" onclick="FILTERS.stock.showZero = !FILTERS.stock.showZero; render();">' +
-        (FILTERS.stock.showZero ? '▲ Ocultar equipos sin stock' : '▼ Ver equipos sin stock (' + sinStock.length + ' modelos)') +
-      '</button>' +
-      (FILTERS.stock.showZero ? '<div style="margin-top:10px;">' + sinStock.map(function(i) { return renderCard(i, true); }).join('') + '</div>' : '');
-  }
+    function formatMoneyARS(val) {
+      const num = Number(String(val || "").replace(/[^0-9.,-]/g, "").replace(",", "."));
+      if (!num || num <= 0) return "Consultar precio";
+      return "$" + num.toLocaleString("es-AR", { maximumFractionDigits: 0 });
+    }
 
-  function setStockFilter(key, val) {
-    FILTERS.stock[key] = val;
-    render();
-  }
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          user: state.user,
+          catalog: state.catalog,
+          priceUpdatedAt: state.priceUpdatedAt,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
 
-  function openModalReserva(idModelo) {
-    const mod = STATE.catalog.find(function(c) { return c.id === idModelo; });
-    const vendedores = ['PEDRO', 'LUCIANO', 'FEDE', 'FAUSTO', 'GONZA', 'LORENZO', 'ROMAN', 'LAURA', 'LUCIANA'];
-    const defVend = vendedores.includes(STATE.auth.nombre) ? STATE.auth.nombre : 'PEDRO';
-
-    document.getElementById('modal-root').innerHTML =
-      '<div class="modal-backdrop" onclick="if(event.target===this) closeModal()">' +
-        '<div class="modal-card">' +
-          '<h3 style="margin-bottom:4px;">Nueva Reserva</h3>' +
-          '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">' + mod.marca + ' · ' + mod.capacidad + ' frig. (' + mod.tipo + ' ' + mod.color + ') · Disponibles: <b>' + mod.disponible + '</b></p>' +
-          '<label style="font-size:12px;font-weight:700;">Cliente / Obra</label>' +
-          '<input id="res-cliente" class="input" placeholder="Ej: García / Petropack">' +
-          '<label style="font-size:12px;font-weight:700;">Cantidad de equipos</label>' +
-          '<input id="res-cant" type="number" min="1" value="1" class="input">' +
-          '<label style="font-size:12px;font-weight:700;">Vendedor</label>' +
-          '<select id="res-vendedor" class="input">' +
-            vendedores.map(function(v) { return '<option value="' + v + '" ' + (v === defVend ? 'selected' : '') + '>' + v + '</option>'; }).join('') +
-          '</select>' +
-          '<label style="font-size:12px;font-weight:700;">Notas (opcional)</label>' +
-          '<input id="res-notas" class="input" placeholder="Observaciones de entrega o seña">' +
-          '<button class="btn btn-primary" onclick="submitReserva(\'' + idModelo + '\')">Confirmar Reserva</button>' +
-          '<button class="btn" onclick="closeModal()">Cancelar</button>' +
-        '</div>' +
-      '</div>';
-  }
-
-  function submitReserva(idModelo) {
-    const cliente = document.getElementById('res-cliente').value;
-    const cantidad = document.getElementById('res-cant').value;
-    const vendedor = document.getElementById('res-vendedor').value;
-    const notas = document.getElementById('res-notas').value;
-    closeModal();
-    showLoader('Registrando reserva...');
-    callApi('crearReserva', { idModelo: idModelo, cliente: cliente, cantidad: cantidad, vendedor: vendedor, notas: notas }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function renderReservas() {
-    const f = FILTERS.reservas;
-    const vendedores = ['TODOS', 'PEDRO', 'LUCIANO', 'FEDE', 'FAUSTO', 'GONZA', 'LORENZO', 'ROMAN', 'LAURA', 'LUCIANA'];
-    const marcas = ['Todas', 'TRANE', 'LG', 'YORK', 'HITACHI', 'HISENSE', 'MIDEA', 'SIAM'];
-
-    const activas = STATE.reservas.filter(function(r) { return r.estado === 'Reservada' || r.estado === 'Entrega parcial'; }).filter(function(r) {
-      const mod = STATE.catalog.find(function(c) { return c.id === r.idModelo; }) || {};
-      if (f.vendedor !== 'TODOS' && String(r.vendedor).toUpperCase() !== f.vendedor) return false;
-      if (f.marca !== 'Todas' && mod.marca !== f.marca) return false;
-      if (f.q) {
-        const q = f.q.toLowerCase();
-        const hay = (r.cliente + ' ' + r.id + ' ' + mod.marca + ' ' + mod.capacidad + ' ' + mod.tipo).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
       }
-      return true;
-    });
-
-    return '<div class="section-title">Reservas</div>' +
-      '<div class="filter-label">Filtrar por vendedor</div>' +
-      '<div class="chips-wrap">' + vendedores.map(function(v) { return '<button class="chip ' + (f.vendedor === v ? 'active' : '') + '" onclick="FILTERS.reservas.vendedor=\'' + v + '\';render();">' + v + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Filtrar por marca</div>' +
-      '<div class="chips-wrap">' + marcas.map(function(m) { return '<button class="chip ' + (f.marca === m ? 'active' : '') + '" onclick="FILTERS.reservas.marca=\'' + m + '\';render();">' + m + '</button>'; }).join('') + '</div>' +
-      '<input class="input" placeholder="Buscar cliente, marca o capacidad" value="' + f.q + '" oninput="FILTERS.reservas.q=this.value;render();">' +
-      (activas.length === 0 ? '<div class="card" style="text-align:center;color:var(--muted);">No hay reservas activas con los filtros seleccionados.</div>' : activas.map(function(r) {
-        const mod = STATE.catalog.find(function(c) { return c.id === r.idModelo; }) || {};
-        const canEdit = STATE.auth.rol === 'Administrador' || STATE.auth.nombre.toUpperCase() === String(r.vendedor).toUpperCase();
-        const safeCli = String(r.cliente).replace(/'/g, "\\'");
-        return '<div class="card">' +
-          '<div class="card-top"><div style="font-size:17px;font-weight:800;">' + r.cliente + '</div><span style="font-size:12px;color:var(--muted);font-weight:600;">' + r.estado + '</span></div>' +
-          '<div style="font-size:15px;font-weight:700;margin-top:4px;">' + (mod.marca || '') + ' · ' + (mod.capacidad || '') + ' frigorías</div>' +
-          '<div style="font-size:13px;color:var(--muted);margin-top:2px;">' + [mod.tipo, mod.color, mod.linea].filter(Boolean).join(' · ') + '</div>' +
-          '<div style="font-size:12px;color:var(--muted);margin-top:6px;">Vendedor: ' + r.vendedor + ' · Reserva #' + r.id + '</div>' +
-          '<div style="font-size:12px;color:var(--muted);">Fecha: ' + r.fecha + '</div>' +
-          '<div class="metrics-3">' +
-            '<div><div class="metric-lbl">Reservados físicos</div><div class="metric-val">' + r.reservadosFisicos + '</div></div>' +
-            '<div><div class="metric-lbl">Entregados</div><div class="metric-val">' + r.entregados + '</div></div>' +
-            '<div><div class="metric-lbl">A reponer</div><div class="metric-val" style="color:' + (r.aReponer > 0 ? 'var(--amber)' : 'inherit') + '">' + r.aReponer + '</div></div>' +
-          '</div>' +
-          (r.reservadosFisicos > 0 ? '<button class="btn" onclick="goEntregaCliente(\'' + safeCli + '\')">Registrar entrega</button>' : '') +
-          (canEdit ? '<button class="btn" onclick="openEditReserva(' + r.id + ')">✎ Editar reserva</button>' : '') +
-          (r.reservadosFisicos > 0 ? '<button class="btn" onclick="handleLiberar(' + r.id + ', ' + r.reservadosFisicos + ')">⇄ Liberar para otra venta</button>' : '') +
-          (canEdit ? '<button class="btn-danger-text" onclick="handleCancelarReserva(' + r.id + ')">Cancelar reserva</button>' : '') +
-        '</div>';
-      }).join(''));
-  }
-
-  function goEntregaCliente(cliente) {
-    entregaState = { cliente: cliente, codigos: [], scanning: false };
-    navigate('entregar');
-  }
-
-  function handleLiberar(idReserva, maxCant) {
-    const c = prompt('¿Cuántos equipos físicos querés liberar para otra venta? (Máx: ' + maxCant + ')\nQuedarán registrados en Pendientes de reposición.', maxCant);
-    if (!c) return;
-    showLoader('Liberando equipos...');
-    callApi('liberarParaOtraVenta', { idReserva: idReserva, cantidadLiberar: c }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function handleCancelarReserva(idReserva) {
-    if (!confirm('¿Seguro que deseás cancelar la Reserva #' + idReserva + '?')) return;
-    showLoader('Cancelando reserva...');
-    callApi('cancelarReserva', { idReserva: idReserva }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function openEditReserva(idReserva) {
-    const r = STATE.reservas.find(function(x) { return x.id === idReserva; });
-    document.getElementById('modal-root').innerHTML =
-      '<div class="modal-backdrop" onclick="if(event.target===this) closeModal()">' +
-        '<div class="modal-card">' +
-          '<h3 style="margin-bottom:10px;">Editar Reserva #' + r.id + '</h3>' +
-          '<label style="font-size:12px;font-weight:700;">Cliente</label>' +
-          '<input id="ed-cli" class="input" value="' + r.cliente + '">' +
-          '<label style="font-size:12px;font-weight:700;">Cantidad Total</label>' +
-          '<input id="ed-cant" type="number" min="' + r.entregados + '" value="' + r.cantidadTotal + '" class="input">' +
-          '<label style="font-size:12px;font-weight:700;">Notas</label>' +
-          '<input id="ed-notas" class="input" value="' + r.notas + '">' +
-          '<button class="btn btn-primary" onclick="submitEditReserva(' + r.id + ')">Guardar cambios</button>' +
-          '<button class="btn" onclick="closeModal()">Cerrar</button>' +
-        '</div>' +
-      '</div>';
-  }
-
-  function submitEditReserva(idReserva) {
-    const cliente = document.getElementById('ed-cli').value;
-    const cantidadTotal = document.getElementById('ed-cant').value;
-    const notas = document.getElementById('ed-notas').value;
-    closeModal();
-    showLoader('Actualizando reserva...');
-    callApi('editarReserva', { idReserva: idReserva, cliente: cliente, cantidadTotal: cantidadTotal, notas: notas }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function renderIngresoEquipos() {
-    const marcas = ['TRANE', 'LG', 'YORK', 'HITACHI', 'HISENSE', 'MIDEA', 'BGH', 'ELECTRA', 'SIAM'];
-    const tipos = ['Mural', 'Piso techo', 'Cassette', 'Baja silueta'];
-
-    const modelosMatch = STATE.catalog.filter(function(c) { return c.marca === ingresoState.marca && c.tipo === ingresoState.tipo; });
-    const capsDisponibles = [...new Set(modelosMatch.map(function(m) { return m.capacidad; }))].sort(function(a,b) { return a - b; });
-    if (capsDisponibles.length > 0 && !capsDisponibles.includes(Number(ingresoState.cap))) {
-      ingresoState.cap = capsDisponibles[0];
     }
 
-    const variantes = modelosMatch.filter(function(m) { return Number(m.capacidad) === Number(ingresoState.cap); });
-    let selectedMod = variantes.find(function(v) { return v.id === ingresoState.idModelo; }) || variantes[0];
-    if (selectedMod) ingresoState.idModelo = selectedMod.id;
-
-    const canFinish = ingresoState.interiores.length > 0 && ingresoState.interiores.length === ingresoState.exteriores.length;
-
-    let html = '<div class="section-title">Ingreso de equipos</div>' +
-      '<div class="filter-label">1. Marca del equipo</div>' +
-      '<div class="chips-wrap">' + marcas.map(function(m) { return '<button class="chip ' + (ingresoState.marca === m ? 'active' : '') + '" onclick="ingresoState.marca=\'' + m + '\';ingresoState.idModelo=null;render();">' + m + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">2. Tipo de equipo</div>' +
-      '<div class="chips-wrap">' + tipos.map(function(t) { return '<button class="chip ' + (ingresoState.tipo === t ? 'active' : '') + '" onclick="ingresoState.tipo=\'' + t + '\';ingresoState.idModelo=null;render();">' + t + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">3. Capacidad (Frigorías)</div>' +
-      '<div class="chips-wrap">' + capsDisponibles.map(function(c) { return '<button class="chip ' + (Number(ingresoState.cap) === c ? 'active' : '') + '" onclick="ingresoState.cap=' + c + ';ingresoState.idModelo=null;render();">' + c + '</button>'; }).join('') + '</div>';
-
-    if (variantes.length > 1) {
-      html += '<div class="filter-label">4. Línea / Color</div>' +
-        '<div class="chips-wrap">' + variantes.map(function(v) { return '<button class="chip ' + (selectedMod && selectedMod.id === v.id ? 'active' : '') + '" onclick="ingresoState.idModelo=\'' + v.id + '\';render();">' + v.linea + ' ' + v.color + '</button>'; }).join('') + '</div>';
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
     }
 
-    if (selectedMod) {
-      html += '<div class="card" style="margin-top:10px;">' +
-        '<div style="font-weight:800;font-size:15px;margin-bottom:10px;">Seleccionado: ' + selectedMod.marca + ' ' + selectedMod.tipo + ' ' + selectedMod.capacidad + ' (' + (selectedMod.color || selectedMod.linea) + ')</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
-          '<div style="border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">' +
-            '<div style="font-size:12px;color:var(--muted);font-weight:700;">UNIDADES INTERIORES</div>' +
-            '<div id="ing-cnt-int" style="font-size:26px;font-weight:800;color:var(--primary);margin:4px 0;">' + ingresoState.interiores.length + '</div>' +
-            '<button class="btn btn-primary" onclick="startIngresoScan(\'Interior\')">Escanear códigos</button>' +
-          '</div>' +
-          '<div style="border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">' +
-            '<div style="font-size:12px;color:var(--muted);font-weight:700;">UNIDADES EXTERIORES</div>' +
-            '<div id="ing-cnt-ext" style="font-size:26px;font-weight:800;color:var(--primary);margin:4px 0;">' + ingresoState.exteriores.length + '</div>' +
-            '<button class="btn btn-primary" onclick="startIngresoScan(\'Exterior\')">Escanear códigos</button>' +
-          '</div>' +
-        '</div>';
-
-      if (ingresoState.activeTarget) {
-        html += '<div style="margin-top:12px;padding:10px;background:#f8fafc;border-radius:12px;">' +
-          '<div style="font-weight:700;font-size:13px;margin-bottom:4px;">Escaneando en tiempo real: Serial Number (' + ingresoState.activeTarget + ')</div>' +
-          '<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Apuntá al código de barras de <b>Serial Number</b> (ignora automáticamente el Model Number).</div>' +
-          '<input id="serial-prefix-filter" class="input" style="padding:7px 10px;font-size:12px;margin-bottom:6px;" placeholder="Filtro opcional de inicio de serie (ej: 2628)">' +
-          '<div id="scan-fb" class="scan-feedback hidden"></div>' +
-          '<div id="scanner-box" class="scanner-wrap"><div id="qr-reader" style="width:100%;"></div></div>' +
-          '<button id="fullscreen-cam-btn" class="btn btn-blue hidden" onclick="openDirectFrameForCamera()">🔓 Abrir cámara en pantalla completa</button>' +
-          '<div style="display:flex;gap:6px;margin-top:8px;">' +
-            '<input id="manual-ing-code" class="input" style="margin:0;" placeholder="Ingresar serie manual...">' +
-            '<button class="btn" style="width:auto;margin:0;" onclick="handleManualIngreso()">Agregar</button>' +
-          '</div>' +
-          '<button class="btn" onclick="stopScanner();ingresoState.activeTarget=null;render();">Finalizar escaneo (' + ingresoState.activeTarget + ')</button>' +
-        '</div>';
+    async function syncFromBackend(silent = true) {
+      const indicator = document.getElementById("sync-indicator");
+      if (!silent) indicator.textContent = "Actualizando...";
+      try {
+        const email = state.user?.email || localStorage.getItem(EMAIL_KEY) || "";
+        const data = await apiPost({ action: "getInitialData", email });
+        if (data && data.ok) {
+          if (data.user) state.user = data.user;
+          if (Array.isArray(data.catalog)) state.catalog = data.catalog;
+          if (data.priceUpdatedAt) state.priceUpdatedAt = data.priceUpdatedAt;
+          saveCache();
+          renderUserHeader();
+          renderIngresoSelectors();
+          renderStockView();
+          indicator.textContent = "Sincronizado";
+          setTimeout(() => { indicator.textContent = "Listo"; }, 1800);
+        }
+      } catch (_) {
+        indicator.textContent = "Sin conexión";
       }
-
-      html += '<div id="ing-serials-live" style="margin-top:10px;font-size:12px;">' +
-        (ingresoState.interiores.length > 0 ? '<div><b>Interiores:</b> ' + ingresoState.interiores.map(function(c,i) { return '<span class="serial-tag">' + c + '<button onclick="ingresoState.interiores.splice(' + i + ',1);updateIngresoLiveUI();">×</button></span>'; }).join('') + '</div>' : '') +
-        (ingresoState.exteriores.length > 0 ? '<div style="margin-top:4px;"><b>Exteriores:</b> ' + ingresoState.exteriores.map(function(c,i) { return '<span class="serial-tag">' + c + '<button onclick="ingresoState.exteriores.splice(' + i + ',1);updateIngresoLiveUI();">×</button></span>'; }).join('') + '</div>' : '') +
-      '</div>' +
-      '<button id="ing-btn-finish" class="btn btn-primary" style="margin-top:14px;" ' + (canFinish ? '' : 'disabled') + ' onclick="submitIngresoEquipos()">Finalizar y modificar stock (' + ingresoState.interiores.length + ' equipos)</button>' +
-      '</div>';
-    } else {
-      html += '<div class="card">No hay modelos cargados para esta combinación.</div>';
     }
-    return html;
-  }
 
-  function startIngresoScan(target) {
-    stopScanner();
-    ingresoState.activeTarget = target;
-    render();
-    setTimeout(function() { initCameraScanner(function(code) { processIngresoCode(code); }); }, 150);
-  }
-
-  function handleManualIngreso() {
-    const inp = document.getElementById('manual-ing-code');
-    if (inp && inp.value.trim()) {
-      processIngresoCode(inp.value.trim());
-      inp.value = '';
-    }
-  }
-
-  function updateIngresoLiveUI() {
-    const cntInt = document.getElementById('ing-cnt-int');
-    const cntExt = document.getElementById('ing-cnt-ext');
-    const listEl = document.getElementById('ing-serials-live');
-    const btnFin = document.getElementById('ing-btn-finish');
-    if (cntInt) cntInt.textContent = ingresoState.interiores.length;
-    if (cntExt) cntExt.textContent = ingresoState.exteriores.length;
-    if (listEl) {
-      listEl.innerHTML =
-        (ingresoState.interiores.length > 0 ? '<div><b>Interiores:</b> ' + ingresoState.interiores.map(function(c,i) { return '<span class="serial-tag">' + c + '<button onclick="ingresoState.interiores.splice(' + i + ',1);updateIngresoLiveUI();">×</button></span>'; }).join('') + '</div>' : '') +
-        (ingresoState.exteriores.length > 0 ? '<div style="margin-top:4px;"><b>Exteriores:</b> ' + ingresoState.exteriores.map(function(c,i) { return '<span class="serial-tag">' + c + '<button onclick="ingresoState.exteriores.splice(' + i + ',1);updateIngresoLiveUI();">×</button></span>'; }).join('') + '</div>' : '');
-    }
-    if (btnFin) {
-      const ok = ingresoState.interiores.length > 0 && ingresoState.interiores.length === ingresoState.exteriores.length;
-      btnFin.disabled = !ok;
-      btnFin.textContent = 'Finalizar y modificar stock (' + ingresoState.interiores.length + ' equipos)';
-    }
-  }
-
-  function processIngresoCode(raw) {
-    const code = String(raw).trim().toUpperCase();
-    const check = validateSerialPattern(code);
-    if (!check.valid) { feedbackScanner(check.reason, check.msg); return; }
-
-    const existsInDb = STATE.series.some(function(s) { return s.serie.toUpperCase() === code; });
-    const existsLocal = ingresoState.interiores.includes(code) || ingresoState.exteriores.includes(code);
-
-    if (existsLocal) { feedbackScanner('dup', 'Código ya escaneado: ' + code); return; }
-    if (existsInDb) { feedbackScanner('err', 'El código ' + code + ' ya existe en el sistema'); return; }
-    if (ingresoState.activeTarget === 'Interior') ingresoState.interiores.push(code);
-    else ingresoState.exteriores.push(code);
-
-    feedbackScanner('ok', '✓ Serial agregado (' + ingresoState.activeTarget + '): ' + code);
-    updateIngresoLiveUI();
-  }
-
-  function submitIngresoEquipos() {
-    showLoader('Guardando equipos y actualizando stock...');
-    callApi('registrarIngresoEquipos', {
-      idModelo: ingresoState.idModelo,
-      interiores: ingresoState.interiores,
-      exteriores: ingresoState.exteriores
-    }, function(res) {
-      STATE = res;
-      ingresoState.interiores = [];
-      ingresoState.exteriores = [];
-      ingresoState.activeTarget = null;
-      hideLoader();
-      alert('Ingreso registrado correctamente.');
-      render();
-    });
-  }
-
-  function renderEntregarEquipos() {
-    const reservasFisicas = STATE.reservas.filter(function(r) { return (r.estado === 'Reservada' || r.estado === 'Entrega parcial') && r.reservadosFisicos > 0; });
-    const clientes = [...new Set(reservasFisicas.map(function(r) { return r.cliente; }))];
-
-    const resCliente = reservasFisicas.filter(function(r) { return r.cliente === entregaState.cliente; });
-    const totalBultosEsperados = resCliente.reduce(function(s, r) { return s + (r.reservadosFisicos * 2); }, 0);
-
-    const byMod = {};
-    entregaState.codigos.forEach(function(c) {
-      const u = STATE.series.find(function(s) { return s.serie.toUpperCase() === c; });
-      if (!u) return;
-      if (!byMod[u.idModelo]) byMod[u.idModelo] = { int: 0, ext: 0 };
-      if (u.tipoUnidad === 'Interior') byMod[u.idModelo].int++;
-      else byMod[u.idModelo].ext++;
-    });
-
-    const modsScanned = Object.keys(byMod);
-    const validDelivery = modsScanned.length > 0 && modsScanned.every(function(m) { return byMod[m].int > 0 && byMod[m].int === byMod[m].ext; });
-
-    let html = '<div class="section-title">Entregar equipos</div>' +
-      '<div class="filter-label">Seleccionar cliente con reserva física</div>' +
-      '<select class="input" onchange="entregaState.cliente=this.value;entregaState.codigos=[];stopScanner();entregaState.scanning=false;render();">' +
-        '<option value="">-- Elegir cliente (' + clientes.length + ') --</option>' +
-        clientes.map(function(c) { return '<option value="' + c + '" ' + (entregaState.cliente === c ? 'selected' : '') + '>' + c + '</option>'; }).join('') +
-      '</select>';
-
-    if (entregaState.cliente) {
-      html += '<div class="card">' +
-        '<div style="font-weight:800;font-size:15px;margin-bottom:8px;">Equipos reservados para ' + entregaState.cliente + '</div>' +
-        resCliente.map(function(r) {
-          const mod = STATE.catalog.find(function(c) { return c.id === r.idModelo; }) || {};
-          const sc = byMod[r.idModelo] || { int: 0, ext: 0 };
-          return '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
-            '<b>' + r.reservadosFisicos + 'x ' + mod.marca + ' ' + mod.tipo + ' ' + mod.capacidad + ' frig.</b> (Reserva #' + r.id + ')<br>' +
-            '<span style="color:var(--muted);">Escaneados: Int ' + sc.int + '/' + r.reservadosFisicos + ' · Ext ' + sc.ext + '/' + r.reservadosFisicos + '</span>' +
-          '</div>';
-        }).join('') +
-        '<div style="margin-top:10px;font-size:13px;font-weight:700;">Total bultos escaneados: ' + entregaState.codigos.length + ' / ' + totalBultosEsperados + '</div>';
-
-      if (!entregaState.scanning) {
-        html += '<button class="btn btn-primary" onclick="startEntregaScan()">Escanear códigos de barra</button>';
+    function renderUserHeader() {
+      const label = document.getElementById("user-label");
+      const logoutBtn = document.getElementById("logout-btn");
+      if (state.user) {
+        const name = (state.user.name || state.user.email || "USUARIO").toUpperCase();
+        const role = state.user.role || "Operador";
+        label.textContent = `${name} · ${role}`;
+        logoutBtn.classList.remove("hidden");
       } else {
-        html += '<div id="scan-fb" class="scan-feedback hidden"></div>' +
-          '<div id="scanner-box" class="scanner-wrap"><div id="qr-reader" style="width:100%;"></div></div>' +
-          '<label class="btn btn-blue" style="margin-top:8px;cursor:pointer;">📷 Sacar foto al código de barras' +
-            '<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="scanFromPhoto(this, function(c){ processEntregaCode(c); })">' +
-          '</label>' +
-          '<div style="display:flex;gap:6px;margin-top:8px;">' +
-            '<input id="manual-ent-code" class="input" style="margin:0;" placeholder="Serie manual...">' +
-            '<button class="btn" style="width:auto;margin:0;" onclick="handleManualEntrega()">Agregar</button>' +
-          '</div>' +
-          '<button class="btn" onclick="stopScanner();entregaState.scanning=false;render();">Detener cámara</button>';
+        label.textContent = "Sin sesión iniciada";
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    async function loginWithEmail() {
+      const input = document.getElementById("email-input");
+      const msg = document.getElementById("login-msg");
+      const email = (input.value || "").trim().toLowerCase();
+      if (!email) {
+        msg.textContent = "Ingresá un correo válido.";
+        return;
+      }
+      msg.textContent = "Verificando usuario...";
+      try {
+        const res = await apiPost({ action: "login", email });
+        if (res && res.ok && res.user) {
+          state.user = res.user;
+          localStorage.setItem(EMAIL_KEY, email);
+          if (Array.isArray(res.catalog)) state.catalog = res.catalog;
+          if (res.priceUpdatedAt) state.priceUpdatedAt = res.priceUpdatedAt;
+          saveCache();
+          renderUserHeader();
+          openView("menu");
+          syncFromBackend(true);
+        } else {
+          msg.textContent = res?.message || "Correo no autorizado.";
+        }
+      } catch (_) {
+        msg.textContent = "Error al conectar con el servidor.";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(EMAIL_KEY);
+      state.user = null;
+      renderUserHeader();
+      openView("login");
+    }
+
+    function openView(name) {
+      ["login-view", "menu-view", "ingreso-view", "stock-view"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      if (name === "login") document.getElementById("login-view").classList.remove("hidden");
+      if (name === "menu") document.getElementById("menu-view").classList.remove("hidden");
+      if (name === "ingreso") {
+        document.getElementById("ingreso-view").classList.remove("hidden");
+        renderIngresoSelectors();
+      }
+      if (name === "stock") {
+        document.getElementById("stock-view").classList.remove("hidden");
+        renderStockView();
+      }
+    }
+
+    function renderIngresoSelectors() {
+      renderChipGroup("ingreso-brand-chips", BRANDS, state.ingresoBrand, val => {
+        state.ingresoBrand = val;
+        renderIngresoSelectors();
+      });
+      renderChipGroup("ingreso-type-chips", TYPES, state.ingresoType, val => {
+        state.ingresoType = val;
+        renderIngresoSelectors();
+      });
+      renderChipGroup("ingreso-cap-chips", CAPS, state.ingresoCap, val => {
+        state.ingresoCap = val;
+        renderIngresoSelectors();
+      });
+
+      document.getElementById("selected-summary").textContent =
+        `${state.ingresoBrand} · ${state.ingresoType} · ${state.ingresoCap} frig`;
+      document.getElementById("count-interior").textContent = state.interiorSerials.length;
+      document.getElementById("count-exterior").textContent = state.exteriorSerials.length;
+    }
+
+    function renderChipGroup(containerId, options, selectedVal, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (opt === selectedVal ? " active" : "");
+        btn.textContent = opt;
+        btn.onclick = () => onSelect(opt);
+        el.appendChild(btn);
+      });
+    }
+
+    // Validación consolidada de etiquetas para todas las marcas relevadas
+    function validateBarcode(rawCode, brand, targetSide) {
+      const cleaned = String(rawCode || "").trim().replace(/\s+/g, "").toUpperCase();
+      if (!cleaned) return { valid: false, reason: "Código vacío" };
+
+      // 1. Bloquear códigos comerciales EAN/UPC puramente numéricos (12-13 dígitos)
+      if (/^\d{12,13}$/.test(cleaned)) {
+        return { valid: false, reason: `EAN/UPC comercial ignorado (${cleaned})` };
       }
 
-      html += '<div style="margin-top:8px;">' +
-        entregaState.codigos.map(function(c, i) { return '<span class="serial-tag">' + c + '<button onclick="entregaState.codigos.splice(' + i + ',1);render();">×</button></span>'; }).join('') +
-      '</div>' +
-      '<button class="btn btn-primary" style="margin-top:14px;" ' + (validDelivery ? '' : 'disabled') + ' onclick="submitEntrega()">Confirmar entrega (' + (entregaState.codigos.length / 2) + ' equipo/s)</button>' +
-      '</div>';
-    }
-    return html;
-  }
-
-  function startEntregaScan() {
-    stopScanner();
-    entregaState.scanning = true;
-    render();
-    setTimeout(function() { initCameraScanner(function(c) { processEntregaCode(c); }); }, 150);
-  }
-
-  function handleManualEntrega() {
-    const inp = document.getElementById('manual-ent-code');
-    if (inp && inp.value.trim()) {
-      processEntregaCode(inp.value.trim());
-      inp.value = '';
-    }
-  }
-
-  function processEntregaCode(raw) {
-    const code = String(raw).trim().toUpperCase();
-    const check = validateSerialPattern(code);
-    if (!check.valid) { feedbackScanner(check.reason, check.msg); return; }
-    if (entregaState.codigos.includes(code)) { feedbackScanner('dup', 'Código ya escaneado: ' + code); return; }
-    const unit = STATE.series.find(function(s) { return s.serie.toUpperCase() === code && s.estado === 'En Depósito'; });
-    if (!unit) { feedbackScanner('err', 'Código no encontrado en depósito: ' + code); return; }
-    const resMatch = STATE.reservas.filter(function(r) { return r.cliente === entregaState.cliente && r.idModelo === unit.idModelo && (r.estado === 'Reservada' || r.estado === 'Entrega parcial'); });
-    const maxAllowed = resMatch.reduce(function(s, r) { return s + r.reservadosFisicos; }, 0);
-    if (maxAllowed <= 0) { feedbackScanner('err', 'Este equipo (' + unit.marca + ' ' + unit.capacidad + ') no corresponde a la reserva de ' + entregaState.cliente); return; }
-    const currentSameType = entregaState.codigos.filter(function(c) {
-      const u = STATE.series.find(function(s) { return s.serie.toUpperCase() === c; });
-      return u && u.idModelo === unit.idModelo && u.tipoUnidad === unit.tipoUnidad;
-    }).length;
-    if (currentSameType >= maxAllowed) { feedbackScanner('err', 'Ya escaneaste todas las unidades ' + unit.tipoUnidad + ' reservadas para este modelo'); return; }
-
-    entregaState.codigos.push(code);
-    feedbackScanner('ok', 'OK: ' + unit.marca + ' ' + unit.capacidad + ' (' + unit.tipoUnidad + ')');
-    setTimeout(function() {
-      if (entregaState.scanning) {
-        render();
-        setTimeout(function() { initCameraScanner(function(c) { processEntregaCode(c); }); }, 100);
+      // 2. Bloquear códigos cortos auxiliares (ej. 0001, 3ESSRG02)
+      if (cleaned.length <= 8) {
+        return { valid: false, reason: `Código corto ignorado (${cleaned})` };
       }
-    }, 450);
-  }
 
-  function submitEntrega() {
-    showLoader('Registrando entrega y actualizando historial...');
-    callApi('registrarEntregaEquipos', { cliente: entregaState.cliente, codigos: entregaState.codigos }, function(res) {
-      STATE = res;
-      entregaState = { cliente: '', codigos: [], scanning: false };
-      hideLoader();
-      alert('Entrega registrada con éxito.');
-      render();
-    });
-  }
-
-  function renderInventarioFisico() {
-    const f = FILTERS.inventario;
-    const marcas = ['Todas', 'TRANE', 'LG', 'YORK', 'HITACHI', 'HISENSE', 'MIDEA', 'BGH', 'ELECTRA', 'SIAM'];
-    const tipos = ['Todos', 'Mural', 'Piso techo', 'Cassette', 'Baja silueta'];
-
-    const targetModels = STATE.catalog.filter(function(c) {
-      if (f.marca !== 'Todas' && c.marca !== f.marca) return false;
-      if (f.tipo !== 'Todos' && c.tipo !== f.tipo) return false;
-      return true;
-    });
-    const targetModelIds = targetModels.map(function(m) { return m.id; });
-    const expectedSeries = STATE.series.filter(function(s) { return s.estado === 'En Depósito' && targetModelIds.includes(s.idModelo); });
-
-    const reservasLote = STATE.reservas.filter(function(r) {
-      return (r.estado === 'Reservada' || r.estado === 'Entrega parcial') && r.reservadosFisicos > 0 && targetModelIds.includes(r.idModelo);
-    });
-
-    let html = '<div class="section-title">Inventario físico</div>' +
-      '<div class="filter-label">Grupo a controlar — Marca</div>' +
-      '<div class="chips-wrap">' + marcas.map(function(m) { return '<button class="chip ' + (f.marca === m ? 'active' : '') + '" onclick="FILTERS.inventario.marca=\'' + m + '\';invState.codigos=[];invState.result=null;render();">' + m + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Tipo de equipo</div>' +
-      '<div class="chips-wrap">' + tipos.map(function(t) { return '<button class="chip ' + (f.tipo === t ? 'active' : '') + '" onclick="FILTERS.inventario.tipo=\'' + t + '\';invState.codigos=[];invState.result=null;render();">' + t + '</button>'; }).join('') + '</div>' +
-      '<div class="card">' +
-        '<div style="font-size:13px;color:var(--muted);">Bultos esperados en sistema para este grupo: <b>' + expectedSeries.length + ' cajas</b> (' + (expectedSeries.length / 2) + ' equipos)</div>' +
-        '<div style="font-size:15px;font-weight:800;margin:6px 0;">Escaneados en control actual: ' + invState.codigos.length + ' cajas</div>';
-
-    if (!invState.scanning) {
-      html += '<button class="btn btn-primary" onclick="startInvScan()">Escanear equipos</button>';
-    } else {
-      html += '<div id="scan-fb" class="scan-feedback hidden"></div>' +
-        '<div id="scanner-box" class="scanner-wrap"><div id="qr-reader" style="width:100%;"></div></div>' +
-        '<label class="btn btn-blue" style="margin-top:8px;cursor:pointer;">📷 Sacar foto al código de barras' +
-          '<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="scanFromPhoto(this, function(c){ processInvCode(c); })">' +
-        '</label>' +
-        '<div style="display:flex;gap:6px;margin-top:8px;">' +
-          '<input id="manual-inv-code" class="input" style="margin:0;" placeholder="Serie manual...">' +
-          '<button class="btn" style="width:auto;margin:0;" onclick="handleManualInv()">Agregar</button>' +
-        '</div>' +
-        '<button class="btn" onclick="stopScanner();invState.scanning=false;render();">Terminar escaneo</button>';
-    }
-
-    if (reservasLote.length > 0) {
-      html += '<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">' +
-        '<div style="font-weight:800;font-size:14px;margin-bottom:6px;">Doble chequeo de carteles pegados:</div>' +
-        reservasLote.map(function(r) {
-          const mod = STATE.catalog.find(function(c) { return c.id === r.idModelo; }) || {};
-          const val = invState.carteles[r.id];
-          return '<div style="background:#f8fafc;padding:8px;border-radius:10px;margin-bottom:6px;font-size:13px;">' +
-            '<div><b>' + r.reservadosFisicos + 'x ' + mod.marca + ' ' + mod.capacidad + '</b> · Cliente: <b>' + r.cliente + '</b> (Vend: ' + r.vendedor + ')</div>' +
-            '<div style="display:flex;gap:6px;margin-top:6px;">' +
-              '<button class="btn-xs" style="' + (val === true ? 'background:var(--green-bg);border-color:var(--green);' : '') + '" onclick="invState.carteles[' + r.id + ']=true;render();">✓ Tiene papel</button>' +
-              '<button class="btn-xs" style="' + (val === false ? 'background:var(--red-bg);border-color:var(--red);' : '') + '" onclick="invState.carteles[' + r.id + ']=false;render();">✕ Falta papel</button>' +
-            '</div></div>';
-        }).join('') +
-      '</div>';
-    }
-
-    html += '<button class="btn btn-primary" style="margin-top:12px;" onclick="verifyInventario()">Verificar stock y enviar resultado</button></div>';
-    return html;
-  }
-
-  function startInvScan() {
-    stopScanner();
-    invState.scanning = true;
-    render();
-    setTimeout(function() { initCameraScanner(function(c) { processInvCode(c); }); }, 150);
-  }
-
-  function handleManualInv() {
-    const inp = document.getElementById('manual-inv-code');
-    if (inp && inp.value.trim()) {
-      processInvCode(inp.value.trim());
-      inp.value = '';
-    }
-  }
-
-  function processInvCode(raw) {
-    const code = String(raw).trim().toUpperCase();
-    const check = validateSerialPattern(code);
-    if (!check.valid) { feedbackScanner(check.reason, check.msg); return; }
-    if (invState.codigos.includes(code)) { feedbackScanner('dup', 'Ya escaneado: ' + code); return; }
-    const unit = STATE.series.find(function(s) { return s.serie.toUpperCase() === code && s.estado === 'En Depósito'; });
-    if (!unit) { feedbackScanner('err', 'Código desconocido o ya entregado: ' + code); return; }
-    invState.codigos.push(code);
-    feedbackScanner('ok', 'Leído: ' + unit.marca + ' ' + unit.capacidad + ' (' + unit.tipoUnidad + ')');
-    setTimeout(function() {
-      if (invState.scanning) {
-        render();
-        setTimeout(function() { initCameraScanner(function(c) { processInvCode(c); }); }, 100);
+      // 3. Bloquear códigos de modelo con guiones (ej. Midea MSAGFO-09H-01F)
+      if (cleaned.includes("-")) {
+        return { valid: false, reason: `Código de modelo ignorado (${cleaned})` };
       }
-    }, 450);
-  }
 
-  function verifyInventario() {
-    stopScanner();
-    invState.scanning = false;
-    const f = FILTERS.inventario;
-    const targetModels = STATE.catalog.filter(function(c) { return (f.marca === 'Todas' || c.marca === f.marca) && (f.tipo === 'Todos' || c.tipo === f.tipo); });
-    const targetModelIds = targetModels.map(function(m) { return m.id; });
-    const expectedSeries = STATE.series.filter(function(s) { return s.estado === 'En Depósito' && targetModelIds.includes(s.idModelo); }).map(function(s) { return s.serie.toUpperCase(); });
+      // 4. Rango general de Serial Number: 9 a 24 caracteres alfanuméricos
+      if (!/^[A-Z0-9]{9,24}$/.test(cleaned)) {
+        return { valid: false, reason: `Formato no válido (${cleaned})` };
+      }
 
-    const faltantes = expectedSeries.filter(function(c) { return !invState.codigos.includes(c); });
-    const sobrantes = invState.codigos.filter(function(c) { return !expectedSeries.includes(c); });
-    const coincide = (faltantes.length === 0 && sobrantes.length === 0);
+      const b = (brand || "").toUpperCase();
 
-    const reservasLote = STATE.reservas.filter(function(r) {
-      return (r.estado === 'Reservada' || r.estado === 'Entrega parcial') && r.reservadosFisicos > 0 && targetModelIds.includes(r.idModelo);
-    });
-    const cartelesCheck = reservasLote.map(function(r) {
-      return {
-        idReserva: r.id,
-        cliente: r.cliente,
-        vendedor: r.vendedor,
-        tieneCartel: invState.carteles[r.id] !== false
-      };
-    });
+      // Trane: bloquear prefijos de modelo (3TXK, 4TXK, 4MXW, 4MXC, 4MXD, 4MYW)
+      if (b === "TRANE") {
+        if (/^(3TXK|4TXK|4MXW|4MXC|4MXD|4MYW)/.test(cleaned)) {
+          return { valid: false, reason: `Model Number Trane ignorado (${cleaned})` };
+        }
+        if (cleaned.length === 19 && (cleaned.includes("ODU") || cleaned.includes("IDU"))) {
+          const isExteriorCode = cleaned.includes("ODU");
+          if (targetSide === "interior" && isExteriorCode) {
+            return { valid: false, reason: `Etiqueta Exterior (ODU) en campo Interior` };
+          }
+          if (targetSide === "exterior" && !isExteriorCode) {
+            return { valid: false, reason: `Etiqueta Interior (IDU) en campo Exterior` };
+          }
+        }
+      }
 
-    let detalleDif = '';
-    if (!coincide) {
-      detalleDif = 'Esperados: ' + expectedSeries.length + ' bultos, Escaneados: ' + invState.codigos.length + '.';
-      if (faltantes.length > 0) detalleDif += ' Faltan series: ' + faltantes.join(', ') + '.';
-      if (sobrantes.length > 0) detalleDif += ' Sobran/fuera de grupo: ' + sobrantes.join(', ') + '.';
+      // York: bloquear prefijos de modelo (YUKN, YFKN, YKKN)
+      if (b === "YORK") {
+        if (/^(YUKN|YFKN|YKKN)/.test(cleaned)) {
+          return { valid: false, reason: `Model Number York ignorado (${cleaned})` };
+        }
+      }
+
+      // Midea: bloquear prefijo modelo MSA / MSAG
+      if (b === "MIDEA") {
+        if (/^MSA/.test(cleaned)) {
+          return { valid: false, reason: `Modelo Midea ignorado (${cleaned})` };
+        }
+      }
+
+      // Hitachi: validar RF... con UI (interior) / UE (exterior)
+      if (b === "HITACHI" && /^RF[A-Z0-9]{5}(UI|UE)[A-Z0-9]{6}$/.test(cleaned)) {
+        const isExteriorCode = cleaned.slice(7, 9) === "UE";
+        if (targetSide === "interior" && isExteriorCode) {
+          return { valid: false, reason: `Etiqueta Exterior Hitachi (UE) en Interior` };
+        }
+        if (targetSide === "exterior" && !isExteriorCode) {
+          return { valid: false, reason: `Etiqueta Interior Hitachi (UI) en Exterior` };
+        }
+      }
+
+      // SIAM: validar 1402... con EVN (interior) / EXW (exterior)
+      if (b === "SIAM" && /^1402[A-Z0-9]{19}$/.test(cleaned)) {
+        const isExteriorCode = cleaned.includes("EXW");
+        if (targetSide === "interior" && isExteriorCode) {
+          return { valid: false, reason: `Etiqueta Exterior SIAM (EXW) en Interior` };
+        }
+        if (targetSide === "exterior" && !isExteriorCode) {
+          return { valid: false, reason: `Etiqueta Interior SIAM (EVN) en Exterior` };
+        }
+      }
+
+      return { valid: true, code: cleaned };
     }
 
-    showLoader('Verificando inventario...');
-    callApi('procesarInventarioFisico', {
-      grupoDesc: f.marca + ' · ' + f.tipo,
-      modelIds: targetModelIds,
-      coincide: coincide,
-      detalleDiferencia: detalleDif,
-      cartelesCheck: cartelesCheck
-    }, function(res) {
-      STATE = res;
-      invState = { scanning: false, codigos: [], result: null, carteles: {} };
-      hideLoader();
-      if (coincide) {
-        alert('✅ Inventario verificado sin diferencias. Fecha de control actualizada en el Sheet.');
-      } else {
-        alert('⚠️ Se detectaron diferencias. No se modificó el stock del Sheet y se envió una alerta prioritaria al Administrador.');
+    async function openScannerModal(targetSide) {
+      scannerSession.active = true;
+      scannerSession.targetSide = targetSide;
+      scannerSession.tempSerials = targetSide === "interior"
+        ? [...state.interiorSerials]
+        : [...state.exteriorSerials];
+      scannerSession.lastCode = "";
+      scannerSession.lastTime = 0;
+
+      document.getElementById("scanner-title").textContent =
+        `${state.ingresoBrand} · ${targetSide === "interior" ? "Unidades Interiores" : "Unidades Exteriores"}`;
+      document.getElementById("scanner-modal").classList.add("open");
+      setScannerStatus("Iniciando cámara trasera...", "");
+      renderScannerTempList();
+
+      if (!scannerSession.html5QrCode) {
+        scannerSession.html5QrCode = new Html5Qrcode("qr-reader");
       }
-      render();
-    });
-  }
 
-  function renderPendientesReposicion() {
-    const pendientes = STATE.reservas.filter(function(r) { return (r.estado === 'Reservada' || r.estado === 'Entrega parcial') && r.aReponer > 0; });
-    return '<div class="section-title">Pendientes de reposición</div>' +
-      '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Equipos vendidos sin stock o liberados para otra venta. Se descuentan automáticamente al ingresar mercadería.</p>' +
-      (pendientes.length === 0 ? '<div class="card" style="text-align:center;color:var(--muted);">No hay equipos pendientes de compra.</div>' : pendientes.map(function(r) {
-        const mod = STATE.catalog.find(function(c) { return c.id === r.idModelo; }) || {};
-        return '<div class="card"><div class="card-top"><div>' +
-          '<div style="font-weight:800;font-size:16px;">' + mod.marca + ' · ' + mod.capacidad + ' frigorías</div>' +
-          '<div style="font-size:13px;color:var(--muted);">' + mod.tipo + ' ' + mod.color + ' · ' + mod.linea + '</div>' +
-          '<div style="font-size:12px;margin-top:6px;">Cliente: <b>' + r.cliente + '</b> · Vendedor: ' + r.vendedor + ' (Reserva #' + r.id + ')</div>' +
-        '</div><div class="stock-big"><div class="stock-num" style="color:var(--amber);">' + r.aReponer + '</div><div class="stock-lbl">A comprar</div></div></div></div>';
-      }).join(''));
-  }
-
-  function renderHistorial() {
-    const f = FILTERS.historial;
-    const tipos = ['TODOS', 'Ingreso', 'Reserva', 'Entrega', 'Liberación', 'Inventario OK', 'Inventario con Diferencia'];
-    const items = STATE.historial.filter(function(h) {
-      if (f.accion !== 'TODOS' && h.accion !== f.accion) return false;
-      if (f.q) {
-        const q = f.q.toLowerCase();
-        if ((h.usuario + ' ' + h.detalle + ' ' + h.series).toLowerCase().indexOf(q) === -1) return false;
+      try {
+        await scannerSession.html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: 280, height: 140 } },
+          onBarcodeScanned,
+          () => {}
+        );
+        setScannerStatus("Apuntá al código de barras del Serial Number", "");
+      } catch (err) {
+        setScannerStatus("No se pudo abrir la cámara. Revisá los permisos del navegador.", "err");
       }
-      return true;
-    });
-
-    return '<div class="section-title">Historial de movimientos</div>' +
-      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Retención automática: últimos 30 días</div>' +
-      '<div class="chips-wrap">' + tipos.map(function(t) { return '<button class="chip ' + (f.accion === t ? 'active' : '') + '" onclick="FILTERS.historial.accion=\'' + t + '\';render();">' + t + '</button>'; }).join('') + '</div>' +
-      '<input class="input" placeholder="Buscar por cliente, usuario, modelo o número de serie..." value="' + f.q + '" oninput="FILTERS.historial.q=this.value;render();">' +
-      (items.length === 0 ? '<div class="card" style="text-align:center;color:var(--muted);">Sin registros para mostrar.</div>' : items.map(function(h) {
-        return '<div class="card" style="padding:12px;">' +
-          '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;"><span><b>' + h.accion + '</b> · ' + h.usuario + '</span><span>' + h.fechaHora + '</span></div>' +
-          '<div style="font-size:13px;font-weight:600;">' + h.detalle + '</div>' +
-          (h.series ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;word-break:break-all;">Series: ' + h.series + '</div>' : '') +
-        '</div>';
-      }).join(''));
-  }
-
-  function renderCatalogo() {
-    const f = FILTERS.catalogo;
-    const marcas = ['Todas', 'TRANE', 'LG', 'YORK', 'HITACHI', 'HISENSE', 'MIDEA', 'BGH', 'ELECTRA', 'SIAM'];
-    const tipos = ['Todos', 'Mural', 'Piso techo', 'Cassette', 'Baja silueta'];
-    const caps = ['Todas', 2250, 2800, 3000, 4500, 5500, 8000, 9000, 15000, 18000];
-
-    const list = STATE.catalog.filter(function(c) {
-      if (f.marca !== 'Todas' && c.marca !== f.marca) return false;
-      if (f.tipo !== 'Todos' && c.tipo !== f.tipo) return false;
-      if (f.cap !== 'Todas' && Number(c.capacidad) !== Number(f.cap)) return false;
-      return true;
-    });
-
-    return '<div class="section-title">Catálogo de equipos</div>' +
-      '<div class="filter-label">Marca</div>' +
-      '<div class="chips-wrap">' + marcas.map(function(m) { return '<button class="chip ' + (f.marca === m ? 'active' : '') + '" onclick="FILTERS.catalogo.marca=\'' + m + '\';render();">' + m + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Tipo de equipo</div>' +
-      '<div class="chips-wrap">' + tipos.map(function(t) { return '<button class="chip ' + (f.tipo === t ? 'active' : '') + '" onclick="FILTERS.catalogo.tipo=\'' + t + '\';render();">' + t + '</button>'; }).join('') + '</div>' +
-      '<div class="filter-label">Capacidad frigorífica</div>' +
-      '<div class="chips-wrap">' + caps.map(function(c) { return '<button class="chip ' + (f.cap == c ? 'active' : '') + '" onclick="FILTERS.catalogo.cap=\'' + c + '\';render();">' + c + '</button>'; }).join('') + '</div>' +
-      list.map(function(m) {
-        return '<div class="card">' +
-          '<div style="font-size:16px;font-weight:800;">' + m.marca + ' · ' + m.capacidad + ' frigorías</div>' +
-          '<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">' + [m.tipo, m.color, m.linea].filter(Boolean).join(' · ') + '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-            (m.linkManual ? '<a href="' + m.linkManual + '" target="_blank" class="btn btn-blue" style="text-decoration:none;margin:0;">📘 Manual ingeniería</a>' : '<button class="btn btn-gray" style="margin:0;" disabled>Manual no disponible</button>') +
-            (m.linkFolleto ? '<a href="' + m.linkFolleto + '" target="_blank" class="btn btn-blue" style="text-decoration:none;margin:0;">📄 Folleto comercial</a>' : '<button class="btn btn-gray" style="margin:0;" disabled>Folleto no disponible</button>') +
-          '</div></div>';
-      }).join('');
-  }
-
-  function renderAdminUsuarios() {
-    return '<div class="section-title">Administrar usuarios</div>' +
-      '<div class="card"><div style="font-weight:800;margin-bottom:8px;">Agregar o actualizar usuario autorizado</div>' +
-        '<input id="usr-nombre" class="input" placeholder="Nombre visible (ej: MARCOS)">' +
-        '<input id="usr-email" class="input" placeholder="Correo Google (ej: marcos@gmail.com)">' +
-        '<select id="usr-rol" class="input"><option value="Vendedor">Vendedor</option><option value="Oficina Técnica">Oficina Técnica</option><option value="Administración">Administración</option><option value="Administrador">Administrador</option></select>' +
-        '<button class="btn btn-primary" onclick="submitUsuario()">Guardar usuario</button>' +
-      '</div>' +
-      STATE.usuarios.map(function(u) {
-        const nextSt = u.estado === 'Activo' ? 'Inactivo' : 'Activo';
-        const bg = u.estado === 'Activo' ? 'var(--green-bg)' : 'var(--red-bg)';
-        const fg = u.estado === 'Activo' ? 'var(--green)' : 'var(--red)';
-        return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><div style="font-weight:800;">' + u.nombre + ' <span style="font-size:12px;font-weight:600;color:var(--muted);">(' + u.rol + ')</span></div>' +
-          '<div style="font-size:12px;color:var(--muted);">' + (u.email || 'Sin correo vinculado aún') + '</div></div>' +
-          '<button class="btn-xs" style="background:' + bg + ';color:' + fg + ';" onclick="toggleUsuario(\'' + u.nombre + '\',\'' + u.email + '\',\'' + u.rol + '\',\'' + nextSt + '\')">' + u.estado + '</button>' +
-        '</div>';
-      }).join('');
-  }
-
-  function submitUsuario() {
-    const nombre = document.getElementById('usr-nombre').value;
-    const email = document.getElementById('usr-email').value;
-    const rol = document.getElementById('usr-rol').value;
-    showLoader('Guardando usuario...');
-    callApi('guardarUsuario', { nombre: nombre, email: email, rol: rol, estado: 'Activo' }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function toggleUsuario(nombre, email, rol, nuevoEstado) {
-    showLoader('Actualizando permiso...');
-    callApi('guardarUsuario', { nombre: nombre, email: email, rol: rol, estado: nuevoEstado }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function renderAdminSistema() {
-    const env = STATE.config.ENTORNO || 'Pruebas';
-    const nextEnv = env === 'Pruebas' ? 'Producción' : 'Pruebas';
-    const curUrl = STATE.config.PRECIOS_SHEET_URL || '';
-    return '<div class="section-title">Administración del sistema</div>' +
-      '<div class="card"><div style="font-weight:800;margin-bottom:6px;">Planilla externa de precios (Google Sheets)</div>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Pegá el link de la planilla de precios aparte para que se sincronice automáticamente con el stock.</p>' +
-        '<input id="precios-url-inp" class="input" placeholder="https://docs.google.com/spreadsheets/d/..." value="' + curUrl + '">' +
-        '<button class="btn btn-primary" onclick="submitPreciosUrl()">Vincular y sincronizar precios</button>' +
-      '</div>' +
-      '<div class="card"><div style="font-weight:800;margin-bottom:6px;">Modo de operación</div>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Estado actual: <b>' + env + '</b></p>' +
-        '<button class="btn" onclick="switchEnv(\'' + nextEnv + '\')">Cambiar a modo ' + nextEnv + '</button>' +
-      '</div>' +
-      '<div class="card" style="border-color:#fca5a5;"><div style="font-weight:800;color:var(--red);margin-bottom:6px;">Reinicio general de movimientos</div>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Borra todas las series escaneadas, reservas, pendientes de reposición, alertas e historial, dejando el stock en 0. <b>Conserva intactos el catálogo, los precios y los usuarios.</b></p>' +
-        '<input id="reset-confirm-inp" class="input" placeholder="Escribí REINICIAR para habilitar">' +
-        '<button class="btn" style="background:var(--red);color:#fff;border-color:var(--red);" onclick="submitReset()">Ejecutar reinicio en cero</button>' +
-      '</div>';
-  }
-
-  function submitPreciosUrl() {
-    const url = document.getElementById('precios-url-inp').value;
-    showLoader('Vinculando planilla de precios...');
-    callApi('guardarUrlPrecios', { url: url }, function(res) { STATE = res; hideLoader(); alert('✅ Planilla de precios vinculada y actualizada.'); render(); });
-  }
-
-  function switchEnv(nuevo) {
-    showLoader('Cambiando entorno...');
-    callApi('cambiarEntorno', { nuevoEntorno: nuevo }, function(res) { STATE = res; hideLoader(); render(); });
-  }
-
-  function submitReset() {
-    const txt = document.getElementById('reset-confirm-inp').value;
-    if (txt.trim().toUpperCase() !== 'REINICIAR') {
-      alert('Tenés que escribir exactamente la palabra REINICIAR en el cuadro de texto.');
-      return;
     }
-    showLoader('Reiniciando sistema a cero...');
-    callApi('reiniciarSistema', { confirmText: txt }, function(res) { STATE = res; hideLoader(); alert('Sistema reiniciado a cero correctamente.'); navigate('home'); });
-  }
 
-  function initCameraScanner(onCodeDetected) {
-    const readerEl = document.getElementById('qr-reader');
-    if (!readerEl) return;
-    const box = document.getElementById('scanner-box');
-    if (box) box.classList.remove('hidden');
-
-    html5QrScanner = new Html5Qrcode("qr-reader");
-    const cfg = {
-      fps: 15,
-      qrbox: { width: 260, height: 100 },
-      aspectRatio: 1.5
-    };
-    const onSuccess = function(decodedText) {
+    function onBarcodeScanned(decodedText) {
+      if (!scannerSession.active) return;
       const now = Date.now();
-      if (decodedText === lastScannedCode && (now - lastScannedTime) < 1800) return;
-      lastScannedCode = decodedText;
-      lastScannedTime = now;
-      onCodeDetected(decodedText);
-    };
+      const prefix = (document.getElementById("serial-prefix-filter").value || "").trim().toUpperCase();
+      const check = validateBarcode(decodedText, state.ingresoBrand, scannerSession.targetSide);
 
-    // Llamar directamente a facingMode: "environment" dentro del clic del usuario (sin getCameras() previo)
-    html5QrScanner.start({ facingMode: "environment" }, cfg, onSuccess, function() {})
-      .catch(function(err1) {
-        // Segundo intento: cámara genérica sin restricción facingMode
-        html5QrScanner.start({ facingMode: "user" }, cfg, onSuccess, function() {})
-          .catch(function(err2) {
-            if (box) box.classList.add('hidden');
-            const errTxt = String(err1 || err2 || '');
-            feedbackScanner(
-              'err',
-              'Chrome bloqueó la cámara dentro del marco de Google (' + errTxt + '). ' +
-              'Tocá "Abrir en pantalla completa" abajo para habilitar el escaneo continuo en tiempo real.'
-            );
-            const fsBtn = document.getElementById('fullscreen-cam-btn');
-            if (fsBtn) fsBtn.classList.remove('hidden');
-          });
+      if (!check.valid) {
+        if (decodedText !== scannerSession.lastCode || now - scannerSession.lastTime > 1500) {
+          scannerSession.lastCode = decodedText;
+          scannerSession.lastTime = now;
+          setScannerStatus(check.reason, "warn");
+          playBeep("warn");
+        }
+        return;
+      }
+
+      const code = check.code;
+      if (prefix && !code.startsWith(prefix)) {
+        if (code !== scannerSession.lastCode || now - scannerSession.lastTime > 1500) {
+          scannerSession.lastCode = code;
+          scannerSession.lastTime = now;
+          setScannerStatus(`No coincide con el filtro "${prefix}": ${code}`, "warn");
+        }
+        return;
+      }
+
+      if (scannerSession.tempSerials.includes(code)) {
+        if (code !== scannerSession.lastCode || now - scannerSession.lastTime > 1500) {
+          scannerSession.lastCode = code;
+          scannerSession.lastTime = now;
+          setScannerStatus(`Serie ya escaneada: ${code}`, "warn");
+          playBeep("warn");
+        }
+        return;
+      }
+
+      scannerSession.lastCode = code;
+      scannerSession.lastTime = now;
+      scannerSession.tempSerials.push(code);
+      playBeep("ok");
+      setScannerStatus(`Capturado: ${code}`, "ok");
+      renderScannerTempList();
+    }
+
+    function removeTempSerial(idx) {
+      scannerSession.tempSerials.splice(idx, 1);
+      renderScannerTempList();
+    }
+
+    function renderScannerTempList() {
+      document.getElementById("modal-scan-count").textContent = scannerSession.tempSerials.length;
+      const listEl = document.getElementById("scanned-items-list");
+      listEl.innerHTML = "";
+      scannerSession.tempSerials.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "scanned-row";
+        row.innerHTML = `<span>${idx + 1}. ${s}</span><button type="button" class="btn btn-danger-soft" onclick="removeTempSerial(${idx})">Quitar</button>`;
+        listEl.appendChild(row);
       });
-  }
-
-  function openDirectFrameForCamera() {
-    // Abre la URL interna de Apps Script en pestaña superior para que Android Chrome habilite getUserMedia en tiempo real
-    window.open(window.location.href, '_top');
-  }
-
-  function validateSerialPattern(code) {
-    // Detectar si leyó el código de Modelo en lugar del Serial Number (ej. Trane 3TXK... / 4TXK... / 4MXW... / 2MCW...)
-    if (/^(3TXK|4TXK|4MXW|2MCW|4MHW|38M|42M|ASUQ|S4-|USUQ|ARNU)/i.test(code)) {
-      return { valid: false, reason: 'dup', msg: 'Leíste el Model Number (' + code + '). Apuntá al código de barras de abajo (Serial Number).' };
     }
-    const prefixInput = document.getElementById('serial-prefix-filter');
-    const reqPrefix = prefixInput ? String(prefixInput.value || '').trim().toUpperCase() : '';
-    if (reqPrefix && code.indexOf(reqPrefix) !== 0) {
-      return { valid: false, reason: 'dup', msg: 'Ignorado (' + code + '): no empieza con "' + reqPrefix + '".' };
-    }
-    if (code.length < 6) {
-      return { valid: false, reason: 'err', msg: 'Código muy corto (' + code + '), acercá la cámara al Serial Number.' };
-    }
-    return { valid: true };
-  }
 
-  function scanFromPhoto(inputEl, onCodeDetected) {
-    if (!inputEl.files || !inputEl.files[0]) return;
-    const file = inputEl.files[0];
-    showLoader('Leyendo código de barras...');
-    const fileScanner = new Html5Qrcode("qr-reader-file-tmp", false);
-    fileScanner.scanFile(file, false)
-      .then(function(decodedText) {
-        hideLoader();
-        inputEl.value = '';
-        onCodeDetected(decodedText);
-      })
-      .catch(function() {
-        hideLoader();
-        inputEl.value = '';
-        feedbackScanner('err', 'No se pudo leer el código en la foto. Acercá un poco más la cámara.');
+    function setScannerStatus(text, type) {
+      const el = document.getElementById("scanner-status");
+      el.textContent = text;
+      el.className = "scan-status" + (type ? ` ${type}` : "");
+    }
+
+    async function closeScannerModal(confirmChanges) {
+      scannerSession.active = false;
+      if (scannerSession.html5QrCode && scannerSession.html5QrCode.isScanning) {
+        try {
+          await scannerSession.html5QrCode.stop();
+        } catch (_) {}
+      }
+      if (confirmChanges) {
+        if (scannerSession.targetSide === "interior") {
+          state.interiorSerials = [...scannerSession.tempSerials];
+        } else if (scannerSession.targetSide === "exterior") {
+          state.exteriorSerials = [...scannerSession.tempSerials];
+        }
+        renderIngresoSelectors();
+      }
+      document.getElementById("scanner-modal").classList.remove("open");
+    }
+
+    function clearIngreso() {
+      state.interiorSerials = [];
+      state.exteriorSerials = [];
+      document.getElementById("ingreso-msg").textContent = "";
+      renderIngresoSelectors();
+    }
+
+    async function submitIngreso() {
+      const msg = document.getElementById("ingreso-msg");
+      if (!state.interiorSerials.length && !state.exteriorSerials.length) {
+        msg.textContent = "Escaneá al menos un número de serie antes de guardar.";
+        return;
+      }
+      msg.textContent = "Guardando ingreso...";
+      try {
+        const res = await apiPost({
+          action: "registerEntry",
+          user: state.user?.email || "",
+          brand: state.ingresoBrand,
+          type: state.ingresoType,
+          capacity: state.ingresoCap,
+          interiorSerials: state.interiorSerials,
+          exteriorSerials: state.exteriorSerials
+        });
+        if (res && res.ok) {
+          msg.textContent = res.message || "Ingreso registrado correctamente.";
+          clearIngreso();
+          syncFromBackend(true);
+        } else {
+          msg.textContent = res?.message || "No se pudo guardar el ingreso.";
+        }
+      } catch (_) {
+        msg.textContent = "Error de red al guardar el ingreso.";
+      }
+    }
+
+    function renderStockView() {
+      renderChipGroup("stock-cap-chips", ["Todas", ...CAPS], state.stockCap, val => {
+        state.stockCap = val;
+        renderStockView();
       });
-  }
+      renderChipGroup("stock-type-chips", ["Todos", ...TYPES], state.stockType, val => {
+        state.stockType = val;
+        renderStockView();
+      });
+      renderChipGroup("stock-brand-chips", ["Todas", ...BRANDS], state.stockBrand, val => {
+        state.stockBrand = val;
+        renderStockView();
+      });
 
-  function feedbackScanner(type, msg) {
-    playTone(type);
-    const box = document.getElementById('scanner-box');
-    const fb = document.getElementById('scan-fb');
-    if (box) {
-      box.classList.remove('scan-ok', 'scan-dup', 'scan-err');
-      box.classList.add(type === 'ok' ? 'scan-ok' : (type === 'dup' ? 'scan-dup' : 'scan-err'));
-    }
-    if (fb) {
-      fb.className = 'scan-feedback ' + (type === 'ok' ? 'fb-ok' : (type === 'dup' ? 'fb-dup' : 'fb-err'));
-      fb.textContent = msg;
-      fb.classList.remove('hidden');
-    }
-  }
+      const dateStr = formatPriceDate(state.priceUpdatedAt);
+      document.getElementById("price-date-label").textContent =
+        dateStr ? `Lista de precios actualizada: ${dateStr}` : "";
 
-  function closeModal() {
-    document.getElementById('modal-root').innerHTML = '';
-  }
-</script>
+      const listEl = document.getElementById("stock-list");
+      const filtered = (state.catalog || []).filter(item => {
+        const matchCap = state.stockCap === "Todas" || String(item.capacity) === String(state.stockCap);
+        const matchType = state.stockType === "Todos" || String(item.type).toLowerCase() === state.stockType.toLowerCase();
+        const matchBrand = state.stockBrand === "Todas" || String(item.brand).toUpperCase() === state.stockBrand.toUpperCase();
+        return matchCap && matchType && matchBrand;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted">No hay modelos que coincidan con el filtro seleccionado.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const qty = Number(item.stock ?? item.available ?? 0);
+        const priceLabel = formatMoneyARS(item.price);
+        return `
+          <div class="stock-item">
+            <div class="stock-header">
+              <div>
+                <strong>${item.brand || ""} · ${item.capacity || ""} frigorías</strong>
+                <div class="muted">${item.type || ""} ${item.line ? "· " + item.line : ""}</div>
+              </div>
+              <div class="stock-qty">
+                <strong>${qty}</strong>
+                <span class="muted" style="font-size:0.78rem;">Disponibles</span>
+              </div>
+            </div>
+            <div class="price-row">
+              <span class="muted" style="font-size:0.84rem;">Precio final con IVA (ARS)</span>
+              <span class="price-val">${priceLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Arranque instantáneo con caché local + sincronización en segundo plano
+    (function initApp() {
+      const cached = loadCache();
+      const savedEmail = localStorage.getItem(EMAIL_KEY);
+
+      if (cached && Array.isArray(cached.catalog)) {
+        state.catalog = cached.catalog;
+        state.priceUpdatedAt = cached.priceUpdatedAt || "";
+        if (cached.user) {
+          state.user = cached.user;
+          renderUserHeader();
+          openView("menu");
+        } else if (savedEmail) {
+          document.getElementById("email-input").value = savedEmail;
+        }
+      } else if (savedEmail) {
+        document.getElementById("email-input").value = savedEmail;
+      }
+
+      if (savedEmail || cached?.user) {
+        syncFromBackend(true);
+      }
+    })();
+  </script>
 </body>
 </html>
