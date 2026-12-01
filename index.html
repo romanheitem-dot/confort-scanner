@@ -76,13 +76,13 @@
     .sync-badge {
       font-size: 0.74rem;
       background: rgba(255, 255, 255, 0.16);
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
 
     .container {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -111,15 +111,15 @@
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       transition: transform 0.06s ease, background 0.15s ease;
     }
 
@@ -153,6 +153,25 @@
       color: var(--err);
       padding: 6px 10px;
       font-size: 0.82rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .menu-tile {
+      min-height: 92px;
+      flex-direction: column;
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: 12px;
+    }
+
+    .menu-tile .tile-icon {
+      font-size: 1.45rem;
+      line-height: 1;
     }
 
     .chip-group {
@@ -200,7 +219,7 @@
       margin: 4px 0 10px;
     }
 
-    .stock-item {
+    .stock-item, .list-card {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -244,12 +263,28 @@
       color: var(--primary-dark);
     }
 
-    input[type="text"] {
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
     }
 
     .back-link {
@@ -263,6 +298,16 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
     }
 
     /* Ventana modal de cámara a pantalla completa */
@@ -408,24 +453,38 @@
     <!-- Menú principal -->
     <div class="card" id="menu-view">
       <h2>Menú principal</h2>
-      <div class="grid-2">
-        <button class="btn btn-primary" onclick="openView('ingreso')">📥 Ingreso de equipos</button>
-        <button class="btn" onclick="openView('stock')">📦 Consultar stock</button>
+      <div class="menu-grid">
+        <button class="btn btn-primary menu-tile" onclick="openView('ingreso')">
+          <span class="tile-icon">📥</span>
+          <span>Ingreso de equipos</span>
+        </button>
+        <button class="btn menu-tile" onclick="openView('stock')">
+          <span class="tile-icon">📦</span>
+          <span>Stock disponible</span>
+        </button>
+        <button class="btn menu-tile" onclick="openView('reservas')">
+          <span class="tile-icon">🔒</span>
+          <span>Reserva de stock</span>
+        </button>
+        <button class="btn menu-tile" onclick="openView('envios')">
+          <span class="tile-icon">🚚</span>
+          <span>Envíos</span>
+        </button>
       </div>
     </div>
 
-    <!-- Ingreso de equipos -->
+    <!-- 1. Ingreso de equipos -->
     <div class="card hidden" id="ingreso-view">
       <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
       <h2>Ingreso de equipos</h2>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">1. Marca</div>
+      <div class="field-label">1. Marca</div>
       <div class="chip-group" id="ingreso-brand-chips"></div>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">2. Tipo de equipo</div>
+      <div class="field-label">2. Tipo de equipo</div>
       <div class="chip-group" id="ingreso-type-chips"></div>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">3. Capacidad frigorífica</div>
+      <div class="field-label">3. Capacidad frigorífica</div>
       <div class="chip-group" id="ingreso-cap-chips"></div>
 
       <div class="card" style="background:#f8fbfd; margin-top:10px;">
@@ -453,22 +512,98 @@
       </div>
     </div>
 
-    <!-- Consultar stock -->
+    <!-- 2. Stock disponible -->
     <div class="card hidden" id="stock-view">
       <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
-      <h2>Consultar stock</h2>
+      <h2>Stock disponible</h2>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">Capacidad frigorífica</div>
+      <div class="field-label">Capacidad frigorífica</div>
       <div class="chip-group" id="stock-cap-chips"></div>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">Tipo de equipo</div>
+      <div class="field-label">Tipo de equipo</div>
       <div class="chip-group" id="stock-type-chips"></div>
 
-      <div class="muted" style="margin-bottom:6px; font-weight:600;">Marca</div>
+      <div class="field-label">Marca</div>
       <div class="chip-group" id="stock-brand-chips"></div>
 
       <p class="muted" id="price-date-label" style="margin: 4px 0 12px;"></p>
       <div id="stock-list"></div>
+    </div>
+
+    <!-- 3. Reserva de stock -->
+    <div class="card hidden" id="reservas-view">
+      <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
+      <h2>Reserva de stock</h2>
+
+      <div class="field-label">Marca</div>
+      <div class="chip-group" id="reserva-brand-chips"></div>
+
+      <div class="field-label">Tipo de equipo</div>
+      <div class="chip-group" id="reserva-type-chips"></div>
+
+      <div class="field-label">Capacidad frigorífica</div>
+      <div class="chip-group" id="reserva-cap-chips"></div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label" for="reserva-qty">Cantidad a reservar</label>
+          <input type="number" id="reserva-qty" min="1" value="1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="reserva-client">Cliente / Obra / Referencia</label>
+          <input type="text" id="reserva-client" placeholder="Ej. Obra Paraná / Cliente" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="submitReserva()">Registrar reserva</button>
+      </div>
+      <p class="muted" id="reserva-msg"></p>
+
+      <h3 style="margin-top:18px;">Reservas activas</h3>
+      <div id="reservas-list"></div>
+    </div>
+
+    <!-- 4. Envíos -->
+    <div class="card hidden" id="envios-view">
+      <button class="back-link" onclick="openView('menu')">← Volver al menú principal</button>
+      <h2>Envíos</h2>
+
+      <div class="field-label">Marca</div>
+      <div class="chip-group" id="envio-brand-chips"></div>
+
+      <div class="field-label">Tipo de equipo</div>
+      <div class="chip-group" id="envio-type-chips"></div>
+
+      <div class="field-label">Capacidad frigorífica</div>
+      <div class="chip-group" id="envio-cap-chips"></div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label" for="envio-dest">Destino / Obra / Transporte</label>
+          <input type="text" id="envio-dest" placeholder="Ej. Obra / Domicilio / Comprobante" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="envio-qty">Cantidad de equipos</label>
+          <input type="number" id="envio-qty" min="1" value="1" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div class="muted" style="margin-bottom:6px;">
+          Seriales a despachar: <strong id="count-envio-serials">0</strong>
+        </div>
+        <button class="btn btn-accent" style="width:100%;" onclick="openScannerModal('envio')">📷 Escanear seriales de envío</button>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="submitEnvio()">Registrar envío</button>
+        <button class="btn" onclick="clearEnvio()">Limpiar</button>
+      </div>
+      <p class="muted" id="envio-msg"></p>
+
+      <h3 style="margin-top:18px;">Envíos recientes</h3>
+      <div id="envios-list"></div>
     </div>
   </div>
 
@@ -509,7 +644,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxvFBhLqgWPR61tffkxVSHWihkUABJgQVjyOXAEa5P59JneUkE31ON8kuHQuOYocenP/exec";
-    const CACHE_KEY = "confort_stock_cache_v2";
+    const CACHE_KEY = "confort_stock_cache_v3";
 
     const BRANDS = ["TRANE", "LG", "YORK", "HISENSE", "BGH", "SIAM", "MIDEA", "HITACHI", "ELECTRA"];
     const TYPES = ["Mural", "Piso techo", "Cassette", "Baja silueta"];
@@ -518,12 +653,21 @@
     let state = {
       userLabel: "ROMAN · Administrador",
       catalog: [],
+      reservations: [],
+      shipments: [],
       priceUpdatedAt: "",
       ingresoBrand: "TRANE",
       ingresoType: "Mural",
       ingresoCap: "3000",
       interiorSerials: [],
       exteriorSerials: [],
+      reservaBrand: "TRANE",
+      reservaType: "Mural",
+      reservaCap: "3000",
+      envioBrand: "TRANE",
+      envioType: "Mural",
+      envioCap: "3000",
+      envioSerials: [],
       stockCap: "Todas",
       stockType: "Todos",
       stockBrand: "Todas"
@@ -531,7 +675,7 @@
 
     let scannerSession = {
       active: false,
-      targetSide: null,
+      targetSide: null, // 'interior' | 'exterior' | 'envio'
       tempSerials: [],
       html5QrCode: null,
       lastCode: "",
@@ -574,6 +718,8 @@
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           userLabel: state.userLabel,
           catalog: state.catalog,
+          reservations: state.reservations,
+          shipments: state.shipments,
           priceUpdatedAt: state.priceUpdatedAt,
           savedAt: Date.now()
         }));
@@ -605,6 +751,8 @@
         const data = await apiPost({ action: "getInitialData" });
         if (data && data.ok) {
           if (Array.isArray(data.catalog)) state.catalog = data.catalog;
+          if (Array.isArray(data.reservations)) state.reservations = data.reservations;
+          if (Array.isArray(data.shipments)) state.shipments = data.shipments;
           if (data.priceUpdatedAt) state.priceUpdatedAt = data.priceUpdatedAt;
           if (data.user && (data.user.name || data.user.role)) {
             state.userLabel = `${(data.user.name || "ROMAN").toUpperCase()} · ${data.user.role || "Administrador"}`;
@@ -613,6 +761,8 @@
           saveCache();
           renderIngresoSelectors();
           renderStockView();
+          renderReservasView();
+          renderEnviosView();
           indicator.textContent = "Sincronizado";
           setTimeout(() => { indicator.textContent = "Listo"; }, 1800);
         }
@@ -622,7 +772,7 @@
     }
 
     function openView(name) {
-      ["menu-view", "ingreso-view", "stock-view"].forEach(id => {
+      ["menu-view", "ingreso-view", "stock-view", "reservas-view", "envios-view"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
       if (name === "menu") document.getElementById("menu-view").classList.remove("hidden");
@@ -634,8 +784,30 @@
         document.getElementById("stock-view").classList.remove("hidden");
         renderStockView();
       }
+      if (name === "reservas") {
+        document.getElementById("reservas-view").classList.remove("hidden");
+        renderReservasView();
+      }
+      if (name === "envios") {
+        document.getElementById("envios-view").classList.remove("hidden");
+        renderEnviosView();
+      }
     }
 
+    function renderChipGroup(containerId, options, selectedVal, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (opt === selectedVal ? " active" : "");
+        btn.textContent = opt;
+        btn.onclick = () => onSelect(opt);
+        el.appendChild(btn);
+      });
+    }
+
+    // Ingreso
     function renderIngresoSelectors() {
       renderChipGroup("ingreso-brand-chips", BRANDS, state.ingresoBrand, val => {
         state.ingresoBrand = val;
@@ -654,19 +826,6 @@
         `${state.ingresoBrand} · ${state.ingresoType} · ${state.ingresoCap} frig`;
       document.getElementById("count-interior").textContent = state.interiorSerials.length;
       document.getElementById("count-exterior").textContent = state.exteriorSerials.length;
-    }
-
-    function renderChipGroup(containerId, options, selectedVal, onSelect) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (opt === selectedVal ? " active" : "");
-        btn.textContent = opt;
-        btn.onclick = () => onSelect(opt);
-        el.appendChild(btn);
-      });
     }
 
     function validateBarcode(rawCode, brand, targetSide) {
@@ -744,14 +903,25 @@
     async function openScannerModal(targetSide) {
       scannerSession.active = true;
       scannerSession.targetSide = targetSide;
-      scannerSession.tempSerials = targetSide === "interior"
-        ? [...state.interiorSerials]
-        : [...state.exteriorSerials];
+
+      let activeBrand = state.ingresoBrand;
+      let sideLabel = "Unidades Interiores";
+      if (targetSide === "interior") {
+        scannerSession.tempSerials = [...state.interiorSerials];
+        sideLabel = "Unidades Interiores";
+      } else if (targetSide === "exterior") {
+        scannerSession.tempSerials = [...state.exteriorSerials];
+        sideLabel = "Unidades Exteriores";
+      } else if (targetSide === "envio") {
+        activeBrand = state.envioBrand;
+        scannerSession.tempSerials = [...state.envioSerials];
+        sideLabel = "Despacho / Envío";
+      }
+
       scannerSession.lastCode = "";
       scannerSession.lastTime = 0;
 
-      document.getElementById("scanner-title").textContent =
-        `${state.ingresoBrand} · ${targetSide === "interior" ? "Unidades Interiores" : "Unidades Exteriores"}`;
+      document.getElementById("scanner-title").textContent = `${activeBrand} · ${sideLabel}`;
       document.getElementById("scanner-modal").classList.add("open");
       setScannerStatus("Iniciando cámara trasera...", "");
       renderScannerTempList();
@@ -776,8 +946,9 @@
     function onBarcodeScanned(decodedText) {
       if (!scannerSession.active) return;
       const now = Date.now();
+      const brand = scannerSession.targetSide === "envio" ? state.envioBrand : state.ingresoBrand;
       const prefix = (document.getElementById("serial-prefix-filter").value || "").trim().toUpperCase();
-      const check = validateBarcode(decodedText, state.ingresoBrand, scannerSession.targetSide);
+      const check = validateBarcode(decodedText, brand, scannerSession.targetSide);
 
       if (!check.valid) {
         if (decodedText !== scannerSession.lastCode || now - scannerSession.lastTime > 1500) {
@@ -850,10 +1021,17 @@
       if (confirmChanges) {
         if (scannerSession.targetSide === "interior") {
           state.interiorSerials = [...scannerSession.tempSerials];
+          renderIngresoSelectors();
         } else if (scannerSession.targetSide === "exterior") {
           state.exteriorSerials = [...scannerSession.tempSerials];
+          renderIngresoSelectors();
+        } else if (scannerSession.targetSide === "envio") {
+          state.envioSerials = [...scannerSession.tempSerials];
+          if (state.envioSerials.length > 0) {
+            document.getElementById("envio-qty").value = state.envioSerials.length;
+          }
+          renderEnviosView();
         }
-        renderIngresoSelectors();
       }
       document.getElementById("scanner-modal").classList.remove("open");
     }
@@ -893,6 +1071,7 @@
       }
     }
 
+    // Stock disponible
     function renderStockView() {
       renderChipGroup("stock-cap-chips", ["Todas", ...CAPS], state.stockCap, val => {
         state.stockCap = val;
@@ -948,6 +1127,157 @@
       }).join("");
     }
 
+    // Reserva de stock
+    function renderReservasView() {
+      renderChipGroup("reserva-brand-chips", BRANDS, state.reservaBrand, val => {
+        state.reservaBrand = val;
+        renderReservasView();
+      });
+      renderChipGroup("reserva-type-chips", TYPES, state.reservaType, val => {
+        state.reservaType = val;
+        renderReservasView();
+      });
+      renderChipGroup("reserva-cap-chips", CAPS, state.reservaCap, val => {
+        state.reservaCap = val;
+        renderReservasView();
+      });
+
+      const listEl = document.getElementById("reservas-list");
+      if (!state.reservations.length) {
+        listEl.innerHTML = `<p class="muted">No hay reservas registradas todavía.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.reservations.map((r, i) => `
+        <div class="list-card">
+          <div class="stock-header">
+            <div>
+              <strong>${r.brand || ""} · ${r.type || ""} · ${r.capacity || ""} frig</strong>
+              <div class="muted">${r.client || "Sin referencia"}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge-pill">${r.qty || 1} unid.</span>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-danger-soft" onclick="removeReserva(${i})">Liberar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitReserva() {
+      const qty = Math.max(1, Number(document.getElementById("reserva-qty").value || 1));
+      const client = (document.getElementById("reserva-client").value || "").trim();
+      const msg = document.getElementById("reserva-msg");
+
+      if (!client) {
+        msg.textContent = "Indicá un cliente, obra o referencia para la reserva.";
+        return;
+      }
+
+      const record = {
+        brand: state.reservaBrand,
+        type: state.reservaType,
+        capacity: state.reservaCap,
+        qty,
+        client,
+        createdAt: new Date().toISOString()
+      };
+
+      state.reservations.unshift(record);
+      saveCache();
+      renderReservasView();
+      document.getElementById("reserva-client").value = "";
+      document.getElementById("reserva-qty").value = "1";
+      msg.textContent = "Reserva registrada.";
+
+      try {
+        await apiPost({ action: "registerReservation", reservation: record });
+      } catch (_) {}
+    }
+
+    function removeReserva(idx) {
+      state.reservations.splice(idx, 1);
+      saveCache();
+      renderReservasView();
+    }
+
+    // Envíos
+    function renderEnviosView() {
+      renderChipGroup("envio-brand-chips", BRANDS, state.envioBrand, val => {
+        state.envioBrand = val;
+        renderEnviosView();
+      });
+      renderChipGroup("envio-type-chips", TYPES, state.envioType, val => {
+        state.envioType = val;
+        renderEnviosView();
+      });
+      renderChipGroup("envio-cap-chips", CAPS, state.envioCap, val => {
+        state.envioCap = val;
+        renderEnviosView();
+      });
+
+      document.getElementById("count-envio-serials").textContent = state.envioSerials.length;
+
+      const listEl = document.getElementById("envios-list");
+      if (!state.shipments.length) {
+        listEl.innerHTML = `<p class="muted">No hay envíos registrados todavía.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.shipments.map(s => `
+        <div class="list-card">
+          <div class="stock-header">
+            <div>
+              <strong>${s.brand || ""} · ${s.type || ""} · ${s.capacity || ""} frig</strong>
+              <div class="muted">Destino: ${s.destination || "—"}</div>
+              ${s.serials?.length ? `<div class="muted" style="font-family:monospace; font-size:0.78rem; margin-top:4px;">Series: ${s.serials.join(", ")}</div>` : ""}
+            </div>
+            <span class="badge-pill">${s.qty || 1} unid.</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function clearEnvio() {
+      state.envioSerials = [];
+      document.getElementById("envio-dest").value = "";
+      document.getElementById("envio-qty").value = "1";
+      document.getElementById("envio-msg").textContent = "";
+      renderEnviosView();
+    }
+
+    async function submitEnvio() {
+      const destination = (document.getElementById("envio-dest").value || "").trim();
+      const qty = Math.max(1, Number(document.getElementById("envio-qty").value || 1));
+      const msg = document.getElementById("envio-msg");
+
+      if (!destination) {
+        msg.textContent = "Indicá el destino u obra del envío.";
+        return;
+      }
+
+      const record = {
+        brand: state.envioBrand,
+        type: state.envioType,
+        capacity: state.envioCap,
+        destination,
+        qty: state.envioSerials.length || qty,
+        serials: [...state.envioSerials],
+        createdAt: new Date().toISOString()
+      };
+
+      state.shipments.unshift(record);
+      saveCache();
+      clearEnvio();
+      msg.textContent = "Envío registrado.";
+
+      try {
+        await apiPost({ action: "registerShipment", shipment: record });
+      } catch (_) {}
+    }
+
     (function initApp() {
       const cached = loadCache();
       if (cached) {
@@ -956,8 +1286,14 @@
           document.getElementById("user-label").textContent = state.userLabel;
         }
         if (Array.isArray(cached.catalog)) state.catalog = cached.catalog;
+        if (Array.isArray(cached.reservations)) state.reservations = cached.reservations;
+        if (Array.isArray(cached.shipments)) state.shipments = cached.shipments;
         if (cached.priceUpdatedAt) state.priceUpdatedAt = cached.priceUpdatedAt;
       }
+      renderIngresoSelectors();
+      renderStockView();
+      renderReservasView();
+      renderEnviosView();
       syncFromBackend(true);
     })();
   </script>
