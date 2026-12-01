@@ -78,6 +78,7 @@
       background: rgba(255, 255, 255, 0.16);
       padding: 2px 8px;
       border-radius: 999px;
+      cursor: pointer;
     }
 
     .container {
@@ -152,12 +153,6 @@
       color: var(--err);
       padding: 6px 10px;
       font-size: 0.82rem;
-    }
-
-    .btn.active {
-      background: var(--primary-dark);
-      border-color: var(--primary-dark);
-      color: #fff;
     }
 
     .chip-group {
@@ -249,7 +244,6 @@
       color: var(--primary-dark);
     }
 
-    input[type="email"],
     input[type="text"] {
       width: 100%;
       padding: 10px 12px;
@@ -403,28 +397,16 @@
         <span>❄️</span>
         <span>CONFORT STOCK</span>
       </div>
-      <span class="sync-badge" id="sync-indicator">Listo</span>
+      <span class="sync-badge" id="sync-indicator" onclick="syncFromBackend(false)" title="Tocar para sincronizar">Listo</span>
     </div>
     <div class="user-pill">
-      <span id="user-label">Sin sesión iniciada</span>
-      <button class="btn btn-ghost-light hidden" id="logout-btn" onclick="logout()">Salir</button>
+      <span id="user-label">ROMAN · Administrador</span>
     </div>
   </header>
 
   <div class="container">
-    <!-- Login -->
-    <div class="card" id="login-view">
-      <h2>Iniciar sesión</h2>
-      <p class="muted">Ingresá tu correo habilitado en la planilla de usuarios.</p>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <input type="email" id="email-input" placeholder="tu@correo.com" autocomplete="email" />
-        <button class="btn btn-primary" onclick="loginWithEmail()">Ingresar</button>
-      </div>
-      <p class="muted" id="login-msg" style="margin-top:8px;"></p>
-    </div>
-
     <!-- Menú principal -->
-    <div class="card hidden" id="menu-view">
+    <div class="card" id="menu-view">
       <h2>Menú principal</h2>
       <div class="grid-2">
         <button class="btn btn-primary" onclick="openView('ingreso')">📥 Ingreso de equipos</button>
@@ -526,17 +508,15 @@
   </div>
 
   <script>
-    // Reemplazá por la URL de implementación de tu Google Apps Script si cambia
     const API_URL = "https://script.google.com/macros/s/AKfycbxvFBhLqgWPR61tffkxVSHWihkUABJgQVjyOXAEa5P59JneUkE31ON8kuHQuOYocenP/exec";
-    const CACHE_KEY = "confort_stock_cache_v1";
-    const EMAIL_KEY = "confort_stock_email";
+    const CACHE_KEY = "confort_stock_cache_v2";
 
     const BRANDS = ["TRANE", "LG", "YORK", "HISENSE", "BGH", "SIAM", "MIDEA", "HITACHI", "ELECTRA"];
     const TYPES = ["Mural", "Piso techo", "Cassette", "Baja silueta"];
     const CAPS = ["2250", "2800", "3000", "4500", "5500", "8000", "9000", "15000", "18000"];
 
     let state = {
-      user: null,
+      userLabel: "ROMAN · Administrador",
       catalog: [],
       priceUpdatedAt: "",
       ingresoBrand: "TRANE",
@@ -551,7 +531,7 @@
 
     let scannerSession = {
       active: false,
-      targetSide: null, // 'interior' | 'exterior'
+      targetSide: null,
       tempSerials: [],
       html5QrCode: null,
       lastCode: "",
@@ -592,7 +572,7 @@
     function saveCache() {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
-          user: state.user,
+          userLabel: state.userLabel,
           catalog: state.catalog,
           priceUpdatedAt: state.priceUpdatedAt,
           savedAt: Date.now()
@@ -603,8 +583,7 @@
     function loadCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : null;
       } catch (_) {
         return null;
       }
@@ -623,78 +602,29 @@
       const indicator = document.getElementById("sync-indicator");
       if (!silent) indicator.textContent = "Actualizando...";
       try {
-        const email = state.user?.email || localStorage.getItem(EMAIL_KEY) || "";
-        const data = await apiPost({ action: "getInitialData", email });
+        const data = await apiPost({ action: "getInitialData" });
         if (data && data.ok) {
-          if (data.user) state.user = data.user;
           if (Array.isArray(data.catalog)) state.catalog = data.catalog;
           if (data.priceUpdatedAt) state.priceUpdatedAt = data.priceUpdatedAt;
+          if (data.user && (data.user.name || data.user.role)) {
+            state.userLabel = `${(data.user.name || "ROMAN").toUpperCase()} · ${data.user.role || "Administrador"}`;
+            document.getElementById("user-label").textContent = state.userLabel;
+          }
           saveCache();
-          renderUserHeader();
           renderIngresoSelectors();
           renderStockView();
           indicator.textContent = "Sincronizado";
           setTimeout(() => { indicator.textContent = "Listo"; }, 1800);
         }
       } catch (_) {
-        indicator.textContent = "Sin conexión";
+        indicator.textContent = "Modo caché";
       }
-    }
-
-    function renderUserHeader() {
-      const label = document.getElementById("user-label");
-      const logoutBtn = document.getElementById("logout-btn");
-      if (state.user) {
-        const name = (state.user.name || state.user.email || "USUARIO").toUpperCase();
-        const role = state.user.role || "Operador";
-        label.textContent = `${name} · ${role}`;
-        logoutBtn.classList.remove("hidden");
-      } else {
-        label.textContent = "Sin sesión iniciada";
-        logoutBtn.classList.add("hidden");
-      }
-    }
-
-    async function loginWithEmail() {
-      const input = document.getElementById("email-input");
-      const msg = document.getElementById("login-msg");
-      const email = (input.value || "").trim().toLowerCase();
-      if (!email) {
-        msg.textContent = "Ingresá un correo válido.";
-        return;
-      }
-      msg.textContent = "Verificando usuario...";
-      try {
-        const res = await apiPost({ action: "login", email });
-        if (res && res.ok && res.user) {
-          state.user = res.user;
-          localStorage.setItem(EMAIL_KEY, email);
-          if (Array.isArray(res.catalog)) state.catalog = res.catalog;
-          if (res.priceUpdatedAt) state.priceUpdatedAt = res.priceUpdatedAt;
-          saveCache();
-          renderUserHeader();
-          openView("menu");
-          syncFromBackend(true);
-        } else {
-          msg.textContent = res?.message || "Correo no autorizado.";
-        }
-      } catch (_) {
-        msg.textContent = "Error al conectar con el servidor.";
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem(EMAIL_KEY);
-      state.user = null;
-      renderUserHeader();
-      openView("login");
     }
 
     function openView(name) {
-      ["login-view", "menu-view", "ingreso-view", "stock-view"].forEach(id => {
+      ["menu-view", "ingreso-view", "stock-view"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
-      if (name === "login") document.getElementById("login-view").classList.remove("hidden");
       if (name === "menu") document.getElementById("menu-view").classList.remove("hidden");
       if (name === "ingreso") {
         document.getElementById("ingreso-view").classList.remove("hidden");
@@ -739,34 +669,28 @@
       });
     }
 
-    // Validación consolidada de etiquetas para todas las marcas relevadas
     function validateBarcode(rawCode, brand, targetSide) {
       const cleaned = String(rawCode || "").trim().replace(/\s+/g, "").toUpperCase();
       if (!cleaned) return { valid: false, reason: "Código vacío" };
 
-      // 1. Bloquear códigos comerciales EAN/UPC puramente numéricos (12-13 dígitos)
       if (/^\d{12,13}$/.test(cleaned)) {
         return { valid: false, reason: `EAN/UPC comercial ignorado (${cleaned})` };
       }
 
-      // 2. Bloquear códigos cortos auxiliares (ej. 0001, 3ESSRG02)
       if (cleaned.length <= 8) {
         return { valid: false, reason: `Código corto ignorado (${cleaned})` };
       }
 
-      // 3. Bloquear códigos de modelo con guiones (ej. Midea MSAGFO-09H-01F)
       if (cleaned.includes("-")) {
         return { valid: false, reason: `Código de modelo ignorado (${cleaned})` };
       }
 
-      // 4. Rango general de Serial Number: 9 a 24 caracteres alfanuméricos
       if (!/^[A-Z0-9]{9,24}$/.test(cleaned)) {
         return { valid: false, reason: `Formato no válido (${cleaned})` };
       }
 
       const b = (brand || "").toUpperCase();
 
-      // Trane: bloquear prefijos de modelo (3TXK, 4TXK, 4MXW, 4MXC, 4MXD, 4MYW)
       if (b === "TRANE") {
         if (/^(3TXK|4TXK|4MXW|4MXC|4MXD|4MYW)/.test(cleaned)) {
           return { valid: false, reason: `Model Number Trane ignorado (${cleaned})` };
@@ -782,21 +706,18 @@
         }
       }
 
-      // York: bloquear prefijos de modelo (YUKN, YFKN, YKKN)
       if (b === "YORK") {
         if (/^(YUKN|YFKN|YKKN)/.test(cleaned)) {
           return { valid: false, reason: `Model Number York ignorado (${cleaned})` };
         }
       }
 
-      // Midea: bloquear prefijo modelo MSA / MSAG
       if (b === "MIDEA") {
         if (/^MSA/.test(cleaned)) {
           return { valid: false, reason: `Modelo Midea ignorado (${cleaned})` };
         }
       }
 
-      // Hitachi: validar RF... con UI (interior) / UE (exterior)
       if (b === "HITACHI" && /^RF[A-Z0-9]{5}(UI|UE)[A-Z0-9]{6}$/.test(cleaned)) {
         const isExteriorCode = cleaned.slice(7, 9) === "UE";
         if (targetSide === "interior" && isExteriorCode) {
@@ -807,7 +728,6 @@
         }
       }
 
-      // SIAM: validar 1402... con EVN (interior) / EXW (exterior)
       if (b === "SIAM" && /^1402[A-Z0-9]{19}$/.test(cleaned)) {
         const isExteriorCode = cleaned.includes("EXW");
         if (targetSide === "interior" && isExteriorCode) {
@@ -848,7 +768,7 @@
           () => {}
         );
         setScannerStatus("Apuntá al código de barras del Serial Number", "");
-      } catch (err) {
+      } catch (_) {
         setScannerStatus("No se pudo abrir la cámara. Revisá los permisos del navegador.", "err");
       }
     }
@@ -955,7 +875,6 @@
       try {
         const res = await apiPost({
           action: "registerEntry",
-          user: state.user?.email || "",
           brand: state.ingresoBrand,
           type: state.ingresoType,
           capacity: state.ingresoCap,
@@ -1029,28 +948,17 @@
       }).join("");
     }
 
-    // Arranque instantáneo con caché local + sincronización en segundo plano
     (function initApp() {
       const cached = loadCache();
-      const savedEmail = localStorage.getItem(EMAIL_KEY);
-
-      if (cached && Array.isArray(cached.catalog)) {
-        state.catalog = cached.catalog;
-        state.priceUpdatedAt = cached.priceUpdatedAt || "";
-        if (cached.user) {
-          state.user = cached.user;
-          renderUserHeader();
-          openView("menu");
-        } else if (savedEmail) {
-          document.getElementById("email-input").value = savedEmail;
+      if (cached) {
+        if (cached.userLabel) {
+          state.userLabel = cached.userLabel;
+          document.getElementById("user-label").textContent = state.userLabel;
         }
-      } else if (savedEmail) {
-        document.getElementById("email-input").value = savedEmail;
+        if (Array.isArray(cached.catalog)) state.catalog = cached.catalog;
+        if (cached.priceUpdatedAt) state.priceUpdatedAt = cached.priceUpdatedAt;
       }
-
-      if (savedEmail || cached?.user) {
-        syncFromBackend(true);
-      }
+      syncFromBackend(true);
     })();
   </script>
 </body>
